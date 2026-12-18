@@ -7,7 +7,9 @@ sources:
   - app/Http/Controllers/PublicController.php
   - resources/views/public/revisi.blade.php
   - app/Http/Middleware/PengajuanAccessMiddleware.php
-updated: 2026-12-18
+  - app/Models/Pengajuan.php
+  - resources/views/admin/pengajuan/show.blade.php
+updated: 2026-12-18 21:25
 ---
 
 # Verifikasi & revisi dokumen
@@ -19,6 +21,9 @@ sebelum pengajuan diproses.
 
 `PATCH /admin/pengajuan/dokumen/{dokumen}/verifikasi` → `AdminPengajuanController::verifikasiDokumen()`.
 
+- Hanya bila `$pengajuan->dokumenBisaDiverifikasi()` (status `menunggu`, `perlu_perbaikan`,
+  `diverifikasi`, `ditolak`). Setelah `diproses`/`selesai` dokumen terkunci: request ditolak dengan
+  flash `error` dan halaman detail hanya menampilkan keterangan terkunci beserta catatan.
 - Input: `status_verifikasi` ∈ {`valid`, `tidak_valid`, `ditolak`}, `catatan` (opsional, ≤1000).
 - Setelah dokumen diperbarui, status pengajuan dihitung ulang dari seluruh dokumennya
   (aturan di [status pengajuan](status-pengajuan.md)).

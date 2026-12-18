@@ -10,7 +10,7 @@ sources:
   - resources/views/admin/surat/pengantar-kk.blade.php
   - resources/views/admin/surat/sktm.blade.php
   - app/Http/Middleware/PengajuanAccessMiddleware.php
-updated: 2026-12-18
+updated: 2026-12-18 21:25
 ---
 
 # Penerbitan surat

@@ -11,7 +11,7 @@ sources:
   - database/migrations/2026_08_22_052818_create_anggota_pengajuan_table.php
   - database/migrations/2026_08_29_095809_rename_nomor_pengjuan_to_nomor_pengajuan_in_pengajuans_table.php
   - app/Http/Controllers/PublicController.php
-updated: 2026-12-18
+updated: 2026-12-18 21:25
 ---
 
 # Pengajuan
@@ -28,7 +28,7 @@ Konteks sistem: [gambaran besar](../overview.md).
 | `penduduk_id` | FK `penduduks`, restrict on delete | |
 | `layanan_id` | FK `layanans`, restrict on delete | |
 | `no_hp` | string(20) | Diisi warga saat verifikasi NIK |
-| `status` | enum | `menunggu`, `diverifikasi`, `perlu_perbaikan`, `diproses`, `selesai`, `ditolak` (default `menunggu`). Transisi: [status pengajuan](../concepts/status-pengajuan.md) |
+| `status` | enum | `menunggu`, `diverifikasi`, `perlu_perbaikan`, `diproses`, `selesai`, `ditolak` (default `menunggu`). Transisi: [status pengajuan](../concepts/status-pengajuan.md). Konstanta `STATUS_DOKUMEN_BISA_DIVERIFIKASI` + helper `dokumenBisaDiverifikasi()` menentukan kapan dokumen masih bisa diubah admin |
 | `catatan_admin` | text, null | Belum diisi oleh alur mana pun |
 | `diproses_oleh` | FK `users`, null on delete | Diisi saat `proses` |
 | `tanggal_diproses`, `tanggal_selesai` | datetime, null | Diisi saat `proses` / `terbitkanSurat` |

@@ -11,7 +11,7 @@ sources:
   - app/Http/Middleware/PengajuanAccessMiddleware.php
   - app/Support/AksesPengajuan.php
   - app/Providers/AppServiceProvider.php
-updated: 2026-12-18
+updated: 2026-12-18 21:25
 ---
 
 # Gambaran besar sistem

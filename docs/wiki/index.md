@@ -14,7 +14,7 @@ Aturan wiki: [SCHEMA.md](SCHEMA.md). Riwayat perubahan: [log.md](log.md).
 - [Layanan](entities/layanan.md) — 4 kode layanan yang di-hardcode; cara menambah layanan baru.
 - [Dokumen](entities/dokumen.md) — lampiran warga, status verifikasi, aturan unggah dan lokasi file.
 - [Surat](entities/surat.md) — surat terbit; format nomor surat dan path PDF.
-- [User & peran](entities/user.md) — login username, role super_admin/admin/petugas, middleware, masalah seeder.
+- [User & peran](entities/user.md) — login username, role super_admin/admin/petugas, middleware, seeder super admin.
 - [Berita](entities/berita.md) — artikel desa; slug, draft/published, aturan tampil publik.
 
 ## Layanan surat
@@ -40,7 +40,7 @@ Aturan wiki: [SCHEMA.md](SCHEMA.md). Riwayat perubahan: [log.md](log.md).
 
 ## Analisis
 
-- [Temuan audit awal](analyses/2026-12-18-audit-awal.md) — keamanan, bug, tech debt dengan status per temuan (S1/S2 IDOR & bypass NIK sudah selesai).
+- [Temuan audit awal](analyses/2026-12-18-audit-awal.md) — keamanan, bug, tech debt dengan status per temuan (S1/S2 keamanan dan B1–B3 alur admin sudah selesai).
 
 ## Sumber
 

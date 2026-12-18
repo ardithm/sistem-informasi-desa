@@ -8,7 +8,7 @@ sources:
   - app/Http/Controllers/PublicController.php
   - app/Providers/AppServiceProvider.php
   - routes/web.php
-updated: 2026-12-18
+updated: 2026-12-18 21:25
 ---
 
 # ADR 0002: Akses pengajuan publik berbasis session

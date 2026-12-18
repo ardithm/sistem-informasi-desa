@@ -6,7 +6,7 @@ sources:
   - app/Models/Surat.php
   - database/migrations/2026_08_22_053253_create_surats_table.php
   - app/Http/Controllers/AdminPengajuanController.php
-updated: 2026-12-18
+updated: 2026-12-18 21:25
 ---
 
 # Surat

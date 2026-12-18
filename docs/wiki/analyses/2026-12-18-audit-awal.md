@@ -12,7 +12,8 @@ sources:
   - tests/Feature/SktmSubmissionTest.php
   - phpunit.xml
   - app/Http/Middleware/PengajuanAccessMiddleware.php
-updated: 2026-12-18
+  - app/Models/Pengajuan.php
+updated: 2026-12-18 21:25
 ---
 
 # Temuan audit awal
@@ -31,7 +32,7 @@ Severity: **Tinggi** = data warga bocor/dimanipulasi; **Sedang** = alur rusak at
 | S2 | Tinggi | **Bypass verifikasi NIK.** `store*` memakai `penduduk_id` dari hidden input, tidak dicocokkan dengan session hasil verifikasi. Pengajuan bisa dibuat atas nama penduduk mana pun (termasuk `tidak_aktif`, kecuali domisili). | `PublicController::storePengantarKtp`, `storePengantarKk`, `storeSktm`, `storeDomisili` | selesai (2026-12-18, `9382c85`): identitas dari session, penduduk wajib aktif, session dihapus setelah sukses |
 | S3 | Sedang | Dokumen identitas (KTP/KK) disimpan di disk `public` → bisa diakses lewat `/storage/...` bila path bocor. Nama file acak mengurangi risiko, tetapi dokumen sensitif sebaiknya di disk privat dan dilayani lewat route berotorisasi. | `store*`, `revisiDokumen` | terbuka |
 | S4 | Rendah | Pesan exception mentah ditampilkan ke admin saat penerbitan surat gagal. | `AdminPengajuanController::terbitkanSurat` | terbuka |
-| S5 | Rendah | Kredensial seeder `admin` / `admin12345` — pastikan tidak dipakai di produksi. | `DatabaseSeeder` | terbuka |
+| S5 | Rendah | Kredensial seeder `admin` / `admin12345` — pastikan tidak dipakai di produksi. Seeder memakai `updateOrCreate`, jadi `db:seed` di produksi mereset password admin ke nilai itu. | `DatabaseSeeder` | terbuka |
 
 S1/S2 diperbaiki dengan akses per session; alasan dan alternatif di
 [ADR 0002](../decisions/0002-akses-pengajuan-publik-berbasis-session.md). Sisa risiko: akses status
@@ -41,9 +42,9 @@ tetap cukup dengan nomor pengajuan (desain lama), kini dibatasi 10 percobaan/men
 
 | # | Severity | Temuan | Lokasi | Status |
 |---|---|---|---|---|
-| B1 | Sedang | Route `admin.pengajuan.selesai` mengarah ke method `selesai()` yang tidak ada → 500. | `routes/web.php` | terbuka |
-| B2 | Sedang | Instalasi baru tidak punya super admin: migrasi promosi `admin` → `super_admin` jalan sebelum seeder, seeder membuat role `admin`. Manajemen user tidak bisa diakses. | `DatabaseSeeder`, migrasi 2026_09_09 | terbuka |
-| B3 | Sedang | `verifikasiDokumen()` tidak mengecek status pengajuan; bisa memundurkan pengajuan `diproses`/`selesai`. | `AdminPengajuanController::verifikasiDokumen` | terbuka |
+| B1 | Sedang | Route `admin.pengajuan.selesai` mengarah ke method `selesai()` yang tidak ada → 500. | `routes/web.php` | selesai (2026-12-18, `2f368d0`): route dihapus; `selesai` hanya lewat `terbitkanSurat()` |
+| B2 | Sedang | Instalasi baru tidak punya super admin: migrasi promosi `admin` → `super_admin` jalan sebelum seeder, seeder membuat role `admin`. Manajemen user tidak bisa diakses. | `DatabaseSeeder`, migrasi 2026_09_09 | selesai (2026-12-18, `8bea41e`): seeder membuat `admin` sebagai `super_admin` dan tidak lagi menurunkannya saat di-seed ulang |
+| B3 | Sedang | `verifikasiDokumen()` tidak mengecek status pengajuan; bisa memundurkan pengajuan `diproses`/`selesai`. | `AdminPengajuanController::verifikasiDokumen` | selesai (2026-12-18, `2f368d0`): dokumen terkunci setelah `diproses` (`Pengajuan::dokumenBisaDiverifikasi()`), form disembunyikan |
 | B4 | Rendah | Revisi dokumen selalu disimpan ke `pengajuan/domisili/{id}/` apa pun layanannya; file lama tidak dihapus. | `PublicController::revisiDokumen` | terbuka |
 | B5 | Rendah | PDF yang sudah ditulis ke disk tidak terhapus bila transaksi penerbitan gagal. | `AdminPengajuanController::terbitkanSurat` | terbuka |
 | B6 | Rendah | `riwayat_pengajuans` dan `anggota_pengajuan` tidak pernah diisi. | lihat [pengajuan](../entities/pengajuan.md) | terbuka |

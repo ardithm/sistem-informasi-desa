@@ -8,7 +8,7 @@ sources:
   - database/seeders/DatabaseSeeder.php
   - app/Http/Controllers/Admin/LayananController.php
   - app/Http/Requests/StoreLayananRequest.php
-updated: 2026-12-18
+updated: 2026-12-18 21:25
 ---
 
 # Layanan

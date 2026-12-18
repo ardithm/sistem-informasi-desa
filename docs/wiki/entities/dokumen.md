@@ -9,7 +9,7 @@ sources:
   - app/Http/Controllers/PublicController.php
   - app/Http/Controllers/AdminPengajuanController.php
   - app/Http/Middleware/PengajuanAccessMiddleware.php
-updated: 2026-12-18
+updated: 2026-12-18 21:25
 ---
 
 # Dokumen
@@ -29,6 +29,9 @@ per satu oleh admin. Status dokumen menentukan status pengajuan (lihat
 | `mime_type`, `ukuran_file` | string, unsigned bigint (byte) | |
 | `status_verifikasi` | enum `menunggu`, `valid`, `tidak_valid`, `ditolak` | default `menunggu`. Awalnya salah eja `staus_verifikasi`, di-rename migrasi 2026_08_29. |
 | `catatan` | text, null | Catatan admin untuk warga |
+
+Admin hanya bisa mengubah `status_verifikasi` selama pengajuan belum `diproses`
+(`Pengajuan::dokumenBisaDiverifikasi()`); setelah itu dokumen terkunci.
 
 ## Aturan unggah
 

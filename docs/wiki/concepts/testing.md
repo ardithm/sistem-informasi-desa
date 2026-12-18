@@ -10,9 +10,11 @@ sources:
   - tests/Feature/SktmSubmissionTest.php
   - tests/Feature/PengantarKkFlowTest.php
   - tests/Feature/AksesPengajuanPublikTest.php
+  - tests/Feature/AdminPengajuanStatusTest.php
+  - tests/Feature/DatabaseSeederTest.php
   - routes/auth.php
   - database/migrations/2026_09_09_000001_add_super_admin_to_users_role_table.php
-updated: 2026-12-18
+updated: 2026-12-18 21:25
 ---
 
 # Testing
@@ -35,7 +37,7 @@ PHPUnit 11 dengan suite `Unit` dan `Feature`. Perintah: `php artisan test`
   `ALTER TABLE ... MODIFY COLUMN`, driver lain memakai schema builder `->change()`.
 - Mesin dev (2026-12-18): PHP 8.5 CLI tanpa `pdo_mysql`, jadi pakai jalur SQLite.
 
-Status 2026-12-18 (SQLite): 28 lulus, 22 gagal. Semua yang gagal adalah scaffold Breeze dan
+Status 2026-12-18 (SQLite): 38 lulus, 22 gagal. Semua yang gagal adalah scaffold Breeze dan
 `ExampleTest` (lihat di bawah); semua test alur layanan, admin, dan keamanan lulus.
 
 ## Pola test yang ada
@@ -46,6 +48,8 @@ Status 2026-12-18 (SQLite): 28 lulus, 22 gagal. Semua yang gagal adalah scaffold
 | `PengantarKkFlowTest` | Hanya cek halaman `/layanan/pengantar-kk` bisa dibuka (alur submit dites di `AksesPengajuanPublikTest`) |
 | `AksesPengajuanPublikTest` | Keamanan alur publik untuk keempat layanan (data provider): identitas dari session, penolakan tanpa session/penduduk nonaktif, middleware `akses.pengajuan`, rate limit. Lihat [ADR 0002](../decisions/0002-akses-pengajuan-publik-berbasis-session.md) |
 | `AdminPengajuanFlowTest` | Proses + terbitkan surat |
+| `AdminPengajuanStatusTest` | Kunci verifikasi dokumen setelah `diproses`/`selesai`, hitung ulang status sebelum itu, route `selesai` tidak terdaftar |
+| `DatabaseSeederTest` | `migrate --seed` menghasilkan super admin yang bisa membuka `/admin/users`; seed ulang tidak menurunkan role |
 | `Auth/*`, `ProfileTest` | Scaffold Breeze |
 
 Pola yang dipakai: `use RefreshDatabase`, buat data langsung dengan `Model::create()` (belum ada

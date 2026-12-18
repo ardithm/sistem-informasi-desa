@@ -11,8 +11,9 @@ sources:
   - app/Http/Controllers/Admin/AdminUserController.php
   - bootstrap/app.php
   - database/seeders/DatabaseSeeder.php
+  - tests/Feature/DatabaseSeederTest.php
   - app/Http/Requests/Auth/LoginRequest.php
-updated: 2026-12-18
+updated: 2026-12-18 21:25
 ---
 
 # User & peran
@@ -63,7 +64,9 @@ sudah menerbitkan surat tidak bisa dihapus.
 
 ## Seeder & super admin
 
-`DatabaseSeeder` membuat `admin` / `admin12345` dengan role **`admin`** (kredensial dev saja).
-Migrasi 2026_09_09 mempromosikan username `admin` menjadi `super_admin`, tetapi pada instalasi
-baru migrasi berjalan sebelum seeder, sehingga **tidak ada super admin setelah
-`migrate --seed`**. Lihat [temuan audit](../analyses/2026-12-18-audit-awal.md).
+`DatabaseSeeder` membuat `admin` / `admin12345` dengan role **`super_admin`** (kredensial dev
+saja), sehingga instalasi baru (`migrate --seed`) langsung bisa mengelola user. Seeder memakai
+`updateOrCreate`, jadi menjalankannya ulang juga **mereset password** `admin` ke `admin12345`.
+Migrasi 2026_09_09 yang mempromosikan username `admin` tetap ada untuk database lama yang
+di-seed sebelum perbaikan ini (`8bea41e`, temuan B2 di
+[audit](../analyses/2026-12-18-audit-awal.md)).

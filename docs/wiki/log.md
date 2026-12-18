@@ -32,3 +32,17 @@ Sumber: commit `08a38de` (style: Pint), `f06fb5b` (migrasi role portabel), `9382
 - `entities/berita`: dicek, tidak berubah (`updated` dinaikkan).
 - Skema: `updated` boleh berisi jam; `wiki:lint` kini membandingkan waktu commit sumber vs
   halaman dan mengabaikan commit `style:` (sebelumnya drift di hari yang sama tidak terdeteksi).
+
+## [2026-12-18] sync | Kunci verifikasi dokumen, hapus route selesai, seeder super admin
+
+Sumber: commit `2f368d0` (fix B1 + B3), `8bea41e` (fix B2).
+
+- `analyses/2026-12-18-audit-awal`: B1, B2, B3 selesai; S5 ditambah catatan reset password oleh seeder.
+- `concepts/status-pengajuan`: syarat `verifikasiDokumen()` (dokumen terkunci setelah `diproses`),
+  `selesai` hanya lewat `terbitkanSurat()`.
+- `concepts/verifikasi-dan-revisi-dokumen`, `entities/{pengajuan,dokumen}`: konstanta
+  `STATUS_DOKUMEN_BISA_DIVERIFIKASI` + `dokumenBisaDiverifikasi()`.
+- `entities/user`: seeder membuat `super_admin`.
+- `concepts/testing`: `AdminPengajuanStatusTest`, `DatabaseSeederTest`, status 38 lulus/22 gagal (Breeze).
+- Dicek, tidak berubah (`updated` dinaikkan): `overview`, `concepts/{alur-pengajuan-publik,penerbitan-surat}`,
+  `decisions/0002`, `entities/{layanan,surat}`.
