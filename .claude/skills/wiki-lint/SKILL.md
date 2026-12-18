@@ -8,8 +8,9 @@ description: Periksa kesehatan LLM wiki (docs/wiki) — link rusak, halaman yati
 1. **Cek mekanis:** jalankan `npm run wiki:lint`.
    - `ERROR` (frontmatter salah, link rusak, sumber hilang, halaman tidak ada di index,
      format log salah): perbaiki semuanya.
-   - `WARN basi` (file sumber berubah setelah `updated`): baca diff file sumber sejak tanggal itu
-     (`git log -p --since=<updated> -- <file>`), perbarui halaman bila perlu, lalu set `updated`.
+   - `WARN basi` (ada commit pada file sumber setelah halaman terakhir diverifikasi): baca diff
+     commit yang disebut (`git show <hash> -- <file>`), perbarui halaman bila perlu. Jika isi
+     halaman tetap benar, naikkan `updated` (pakai jam `YYYY-MM-DD HH:MM` bila di hari yang sama).
    - `WARN yatim`: tambahkan tautan dari halaman terkait.
 2. **Cek semantik** (baca halaman, bandingkan dengan kode):
    - Kontradiksi antarhalaman.

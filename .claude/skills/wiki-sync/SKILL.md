@@ -16,8 +16,9 @@ Rentang perubahan: $ARGUMENTS (kosong = perubahan yang belum di-commit).
    - Halaman konsep yang terkait meski tidak mencantumkan file itu (mis. perubahan status →
      `concepts/status-pengajuan.md`; layanan baru → `entities/layanan.md`, `layanan/`).
 3. Perbarui isi halaman agar sesuai kode sekarang. Perbarui `sources` (tambah/hapus file) dan
-   `updated` ke tanggal hari ini. Buat halaman baru untuk entitas/alur baru dan daftarkan di
-   `index.md`.
+   `updated` ke tanggal hari ini. Halaman yang ditandai basi oleh `npm run wiki:lint` tetapi isinya
+   tetap benar cukup dinaikkan `updated`-nya (pakai jam bila di hari yang sama). Buat halaman baru
+   untuk entitas/alur baru dan daftarkan di `index.md`.
 4. Jika perubahan memperbaiki temuan di `docs/wiki/analyses/2026-12-18-audit-awal.md` (atau
    analisis lain), ubah statusnya menjadi `selesai (YYYY-MM-DD)` beserta ringkasan perbaikannya.
 5. Jika perubahan adalah keputusan arsitektur (pola baru, library baru, perubahan skema besar),

@@ -14,7 +14,7 @@ const WIKI = join(ROOT, 'docs', 'wiki');
 const SPECIAL = new Set(['SCHEMA.md', 'index.md', 'log.md']);
 const TYPES = new Set(['overview', 'entity', 'layanan', 'concept', 'decision', 'source', 'analysis']);
 const LOG_OPS = 'init|ingest|query|lint|sync|decision|schema';
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/;
 
 const errors = [];
 const warnings = [];
@@ -97,7 +97,7 @@ for (const page of pages) {
                 if (!fm[key] || Array.isArray(fm[key])) errors.push(`${name}: frontmatter '${key}' kosong`);
             }
             if (fm.type && !TYPES.has(fm.type)) errors.push(`${name}: type '${fm.type}' tidak dikenal`);
-            if (fm.updated && !DATE.test(fm.updated)) errors.push(`${name}: updated '${fm.updated}' bukan YYYY-MM-DD`);
+            if (fm.updated && !DATE.test(fm.updated)) errors.push(`${name}: updated '${fm.updated}' bukan YYYY-MM-DD atau YYYY-MM-DD HH:MM`);
             const sources = Array.isArray(fm.sources) ? fm.sources : [];
             for (const src of sources) {
                 if (!existsSync(join(ROOT, src))) errors.push(`${name}: sumber hilang '${src}'`);
@@ -138,8 +138,11 @@ if (existsSync(logPath)) {
     });
 }
 
-// Staleness: committed source changes after `updated`, or uncommitted source changes
-// while the page itself is untouched.
+// Staleness. A page was last verified at the later of its own last commit and its `updated`
+// value (`YYYY-MM-DD` = start of that day, or `YYYY-MM-DD HH:MM` local time). It is a stale
+// candidate when a source has a commit after that moment, ignoring formatting-only `style:`
+// commits, or when a source has uncommitted changes while the page is untouched.
+// To acknowledge a page that is still correct, bump `updated` (with a time if on the same day).
 if (git(['rev-parse', '--is-inside-work-tree'])) {
     const dirty = new Set(
         (git(['status', '--porcelain', '--untracked-files=all']) || '')
@@ -147,18 +150,34 @@ if (git(['rev-parse', '--is-inside-work-tree'])) {
             .filter(Boolean)
             .map((l) => l.slice(3).split(' -> ').pop()),
     );
-    const lastCommit = new Map();
+    const cache = new Map();
+    // Last commit of a path as [unix seconds, YYYY-MM-DD, short hash], or null if none.
+    const lastCommit = (path, extra = []) => {
+        const key = `${path}\0${extra.join(' ')}`;
+        if (!cache.has(key)) {
+            const out = (git(['log', '-1', '--format=%ct %cs %h', ...extra, '--', path]) || '').trim();
+            cache.set(key, out ? out.split(' ') : null);
+        }
+        return cache.get(key);
+    };
+    const IGNORE_STYLE = ['-E', '--invert-grep', '--grep=^style(\\(.*\\))?!?:'];
+
     for (const [page, { updated, sources }] of meta) {
         const name = rel(page);
+        if (dirty.has(name)) continue; // page is being edited right now
+        const pageCommit = lastCommit(name);
+        const updatedAt = updated ? Date.parse(updated.replace(' ', 'T')) / 1000 : 0;
+        const verifiedAt = Math.max(pageCommit ? Number(pageCommit[0]) : 0, updatedAt || 0);
+
         for (const src of sources) {
             if (!existsSync(join(ROOT, src))) continue;
-            if (!lastCommit.has(src)) lastCommit.set(src, (git(['log', '-1', '--format=%cs', '--', src]) || '').trim());
-            const changed = lastCommit.get(src);
-            if (updated && changed && changed > updated) {
-                warnings.push(`${name}: basi? '${src}' di-commit ${changed}, halaman updated ${updated}`);
-            }
-            if (dirty.has(src) && !dirty.has(name)) {
+            if (dirty.has(src)) {
                 warnings.push(`${name}: '${src}' berubah (belum di-commit) tapi halaman belum disentuh`);
+                continue;
+            }
+            const srcCommit = lastCommit(src, IGNORE_STYLE);
+            if (srcCommit && Number(srcCommit[0]) > verifiedAt) {
+                warnings.push(`${name}: basi? '${src}' berubah di ${srcCommit[2]} (${srcCommit[1]}) setelah halaman terakhir diverifikasi`);
             }
         }
     }

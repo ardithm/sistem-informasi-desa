@@ -59,12 +59,15 @@ tags: [domain, pengajuan]
 sources:              # path relatif dari root repo yang menjadi dasar halaman ini
   - app/Models/Pengajuan.php
   - database/migrations/2026_08_22_050929_create_pengajuans_table.php
-updated: 2026-12-18   # tanggal terakhir isi halaman diverifikasi terhadap sumbernya
+updated: 2026-12-18   # terakhir diverifikasi terhadap sumber; boleh `2026-12-18 19:30`
 ---
 ```
 
-- `sources` dipakai `npm run wiki:lint` untuk mendeteksi halaman basi: jika file sumber
-  berubah (commit) setelah tanggal `updated`, halaman ditandai perlu dicek.
+- `sources` dipakai `npm run wiki:lint` untuk mendeteksi halaman basi: jika ada commit pada file
+  sumber setelah halaman terakhir diverifikasi (commit terakhir halaman itu, atau `updated` bila
+  lebih baru), halaman ditandai perlu dicek. Commit `style:` (formatting murni) diabaikan.
+- Halaman yang sudah dicek dan ternyata tetap benar: naikkan `updated`. Jika di hari yang sama,
+  tambahkan jam (`YYYY-MM-DD HH:MM`) agar lebih baru dari commit sumber.
 - Isi `sources` hanya file yang benar-benar dibaca. Jangan isi folder.
 
 Isi halaman:
