@@ -9,6 +9,7 @@ sources:
   - resources/views/admin/surat/pengantar-ktp.blade.php
   - resources/views/admin/surat/pengantar-kk.blade.php
   - resources/views/admin/surat/sktm.blade.php
+  - app/Http/Middleware/PengajuanAccessMiddleware.php
 updated: 2026-12-18
 ---
 
@@ -51,8 +52,9 @@ Tailwind/Vite). Identitas desa **masih placeholder** di template:
 ## Mengunduh surat
 
 - Admin: `GET /admin/pengajuan/{pengajuan}/surat` (`admin.pengajuan.surat`).
-- Warga: `GET /status-pengajuan/{pengajuan}/surat` (`status.surat`), tanpa autentikasi
-  maupun cek kepemilikan.
+- Warga: `GET /status-pengajuan/{pengajuan}/surat` (`status.surat`), dilindungi middleware
+  `akses.pengajuan` (session harus sudah membuka pengajuan itu lewat cek status atau saat
+  mengajukan). Lihat [ADR 0002](../decisions/0002-akses-pengajuan-publik-berbasis-session.md).
 - Keduanya `response()->file()` dari disk `public`.
 
 ## Pertanyaan terbuka

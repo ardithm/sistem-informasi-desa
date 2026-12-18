@@ -39,6 +39,11 @@ Format: `{KODE}-{YmdHis}-{4 huruf/angka acak uppercase}`, contoh `SKD-2026121809
 `KODE` = [kode layanan](layanan.md) (`SKD`, `SKTP`, `SKKK`, `SKTM`). Dibuat di masing-masing
 method `store*` pada `PublicController` (logika diduplikasi empat kali).
 
+Nomor pengajuan juga berfungsi sebagai **kunci akses warga**: memasukkannya di `/status-pengajuan`
+memberi session hak membuka halaman hasil, revisi, dan unduh surat pengajuan itu
+([ADR 0002](../decisions/0002-akses-pengajuan-publik-berbasis-session.md)). Perlakukan sebagai
+rahasia milik pemohon; jangan tampilkan di halaman publik lain.
+
 ## Relasi
 
 - `penduduk()`, `layanan()`, `diprosesOleh()` — belongsTo.

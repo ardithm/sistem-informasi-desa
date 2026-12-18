@@ -11,13 +11,13 @@ sources:
   - database/migrations/2026_09_09_000001_add_super_admin_to_users_role_table.php
   - tests/Feature/SktmSubmissionTest.php
   - phpunit.xml
+  - app/Http/Middleware/PengajuanAccessMiddleware.php
 updated: 2026-12-18
 ---
 
 # Temuan audit awal
 
-Ditemukan saat membaca codebase untuk menyusun wiki (2026-12-18). **Belum ada yang
-diperbaiki.** Saat memperbaiki satu temuan, ubah statusnya di sini menjadi
+Ditemukan saat membaca codebase untuk menyusun wiki (2026-12-18). Saat memperbaiki satu temuan, ubah statusnya di sini menjadi
 `selesai (YYYY-MM-DD, commit)` dan jalankan `/wiki-sync`.
 
 Severity: **Tinggi** = data warga bocor/dimanipulasi; **Sedang** = alur rusak atau data salah;
@@ -27,15 +27,15 @@ Severity: **Tinggi** = data warga bocor/dimanipulasi; **Sedang** = alur rusak at
 
 | # | Severity | Temuan | Lokasi | Status |
 |---|---|---|---|---|
-| S1 | Tinggi | **IDOR di route status publik.** `status.hasil`, `status.surat`, `status.revisi*`, dan `layanan.*.berhasil` menerima ID pengajuan numerik tanpa cek kepemilikan. Siapa pun bisa menebak ID untuk melihat nama/status, mengunduh PDF surat (berisi data pribadi), atau mengganti dokumen orang lain. | `PublicController::hasilStatus`, `lihatSurat`, `formRevisiDokumen`, `revisiDokumen`, `*Berhasil` | terbuka |
-| S2 | Tinggi | **Bypass verifikasi NIK.** `store*` memakai `penduduk_id` dari hidden input, tidak dicocokkan dengan session hasil verifikasi. Pengajuan bisa dibuat atas nama penduduk mana pun (termasuk `tidak_aktif`, kecuali domisili). | `PublicController::storePengantarKtp`, `storePengantarKk`, `storeSktm`, `storeDomisili` | terbuka |
+| S1 | Tinggi | **IDOR di route status publik.** `status.hasil`, `status.surat`, `status.revisi*`, dan `layanan.*.berhasil` menerima ID pengajuan numerik tanpa cek kepemilikan. Siapa pun bisa menebak ID untuk melihat nama/status, mengunduh PDF surat (berisi data pribadi), atau mengganti dokumen orang lain. | `PublicController::hasilStatus`, `lihatSurat`, `formRevisiDokumen`, `revisiDokumen`, `*Berhasil` | selesai (2026-12-18, `9382c85`): middleware `akses.pengajuan` + rate limit, lihat [ADR 0002](../decisions/0002-akses-pengajuan-publik-berbasis-session.md) |
+| S2 | Tinggi | **Bypass verifikasi NIK.** `store*` memakai `penduduk_id` dari hidden input, tidak dicocokkan dengan session hasil verifikasi. Pengajuan bisa dibuat atas nama penduduk mana pun (termasuk `tidak_aktif`, kecuali domisili). | `PublicController::storePengantarKtp`, `storePengantarKk`, `storeSktm`, `storeDomisili` | selesai (2026-12-18, `9382c85`): identitas dari session, penduduk wajib aktif, session dihapus setelah sukses |
 | S3 | Sedang | Dokumen identitas (KTP/KK) disimpan di disk `public` → bisa diakses lewat `/storage/...` bila path bocor. Nama file acak mengurangi risiko, tetapi dokumen sensitif sebaiknya di disk privat dan dilayani lewat route berotorisasi. | `store*`, `revisiDokumen` | terbuka |
 | S4 | Rendah | Pesan exception mentah ditampilkan ke admin saat penerbitan surat gagal. | `AdminPengajuanController::terbitkanSurat` | terbuka |
 | S5 | Rendah | Kredensial seeder `admin` / `admin12345` — pastikan tidak dipakai di produksi. | `DatabaseSeeder` | terbuka |
 
-Arah perbaikan S1/S2 (perlu keputusan): pakai `nomor_pengajuan` + verifikasi (mis. NIK atau
-no HP) untuk akses status, atau signed URL (`URL::signedRoute`); ambil `penduduk_id` hanya dari
-session di `store*`, lalu `session()->forget()` setelah sukses.
+S1/S2 diperbaiki dengan akses per session; alasan dan alternatif di
+[ADR 0002](../decisions/0002-akses-pengajuan-publik-berbasis-session.md). Sisa risiko: akses status
+tetap cukup dengan nomor pengajuan (desain lama), kini dibatasi 10 percobaan/menit per IP.
 
 ## Bug / alur
 
@@ -53,10 +53,10 @@ session di `store*`, lalu `session()->forget()` setelah sukses.
 
 | # | Severity | Temuan | Status |
 |---|---|---|---|
-| T1 | Sedang | Test butuh MySQL + `pdo_mysql`; di mesin dev saat ini 31/32 test gagal `could not find driver`. | terbuka |
-| T2 | Rendah | Test scaffold Breeze (register, profile, email) tidak cocok dengan app; `routes/auth.php` meng-import controller yang tidak ada. | terbuka |
+| T1 | Sedang | Test butuh MySQL + `pdo_mysql`; di mesin dev saat ini 31/32 test gagal `could not find driver`. | sebagian (2026-12-18, `f06fb5b`): migrasi role kini portabel, test bisa jalan dengan SQLite in-memory (lihat [testing](../concepts/testing.md)); `phpunit.xml` tetap MySQL |
+| T2 | Rendah | Test scaffold Breeze (register, profile, email) tidak cocok dengan app; `routes/auth.php` meng-import controller yang tidak ada. | sebagian: import tak terpakai dihapus Pint (`08a38de`); 22 test Breeze/Example masih gagal karena `users` tanpa `email` dan route register/profile tidak ada |
 | T3 | Rendah | `SktmSubmissionTest` memalsukan disk `local`, bukan `public`. | terbuka |
-| T4 | Rendah | ±30 file belum sesuai Laravel Pint. Disarankan satu commit `style: pint` terpisah sebelum refactor. | terbuka |
+| T4 | Rendah | ±30 file belum sesuai Laravel Pint. | selesai (2026-12-18, `08a38de`) |
 | T5 | Rendah | Tidak ada `.env.example` di repo awal (ditambahkan saat bootstrap wiki). | selesai (2026-12-18) |
 
 ## Tech debt

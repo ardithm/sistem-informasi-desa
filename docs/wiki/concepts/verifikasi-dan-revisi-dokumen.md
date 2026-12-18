@@ -6,6 +6,7 @@ sources:
   - app/Http/Controllers/AdminPengajuanController.php
   - app/Http/Controllers/PublicController.php
   - resources/views/public/revisi.blade.php
+  - app/Http/Middleware/PengajuanAccessMiddleware.php
 updated: 2026-12-18
 ---
 
@@ -42,5 +43,8 @@ File lama **tidak dihapus** dari disk saat diganti.
 
 ## Catatan keamanan
 
-Route revisi tidak memeriksa bahwa pengunggah adalah pemilik pengajuan; cukup menebak ID
-pengajuan + ID dokumen. Lihat [temuan audit](../analyses/2026-12-18-audit-awal.md).
+Route revisi (GET dan POST) memakai middleware `akses.pengajuan`: hanya session yang sudah membuat
+pengajuan itu atau memasukkan nomor pengajuannya di cek status yang boleh mengunggah ulang
+(sejak `9382c85`, lihat [ADR 0002](../decisions/0002-akses-pengajuan-publik-berbasis-session.md)).
+Cek `dokumen.pengajuan_id` di controller tetap diperlukan agar dokumen pengajuan lain tidak bisa
+disisipkan lewat URL.

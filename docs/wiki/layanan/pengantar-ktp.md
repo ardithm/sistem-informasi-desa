@@ -8,6 +8,7 @@ sources:
   - database/migrations/2026_08_22_052429_create_detail_pengantar_ktp_table.php
   - resources/views/admin/surat/pengantar-ktp.blade.php
   - tests/Feature/PengantarKtpFlowTest.php
+  - tests/Feature/AksesPengajuanPublikTest.php
 updated: 2026-12-18
 ---
 
@@ -28,12 +29,12 @@ Surat pengantar dari desa untuk mengurus KTP di Disdukcapil. Mengikuti
 | Folder file | `pengajuan/pengantar-ktp/{id}/` |
 | View | `resources/views/public/layanan/pengantar-ktp/{pengantar-ktp,form,berhasil}.blade.php` |
 | Template surat | `admin.surat.pengantar-ktp` |
-| Test | `PengantarKtpFlowTest`, `AdminPengajuanFlowTest` |
+| Test | `PengantarKtpFlowTest`, `AdminPengajuanFlowTest`, `AksesPengajuanPublikTest` |
 
 Catatan:
 
-- `storePengantarKtp` memvalidasi `nik` tetapi tidak memakainya; penduduk diambil dari hidden
-  `penduduk_id` tanpa cek `aktif`.
+- `storePengantarKtp` mengambil penduduk dan no HP dari session `pengantar_ktp.*`, mewajibkan
+  penduduk `aktif`, lalu menghapus session itu (sejak `9382c85`).
 - `AdminPengajuanController::show()` tidak eager-load `detailPengantarKtp` (detail lain di-load);
   masih jalan lewat lazy loading.
 

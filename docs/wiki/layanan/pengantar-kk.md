@@ -8,6 +8,7 @@ sources:
   - database/migrations/2026_08_22_052624_create_detail_pengantar_kk_table.php
   - resources/views/admin/surat/pengantar-kk.blade.php
   - tests/Feature/PengantarKkFlowTest.php
+  - tests/Feature/AksesPengajuanPublikTest.php
 updated: 2026-12-18
 ---
 
@@ -28,11 +29,12 @@ Surat pengantar dari desa untuk mengurus Kartu Keluarga. Mengikuti
 | Folder file | `pengajuan/pengantar-kk/{id}/` |
 | View | `resources/views/public/layanan/pengantar-kk/{pengantar-kk,form,berhasil}.blade.php` |
 | Template surat | `admin.surat.pengantar-kk` |
-| Test | `PengantarKkFlowTest` (hanya halaman awal) |
+| Test | `PengantarKkFlowTest` (halaman awal), `AksesPengajuanPublikTest` (submit) |
 
 Catatan:
 
 - Tabel `anggota_pengajuan` dan relasi `DetailPengantarKk::anggotaPengajuan()` sudah ada, tetapi
   form tidak mengumpulkan anggota keluarga (lihat [pengajuan](../entities/pengajuan.md)).
 - `nomor_kk` hanya dibatasi `max:16`, tidak `digits:16`.
-- Sama seperti SKTP: `nik` divalidasi di store tetapi tidak dipakai; tidak ada cek `aktif`.
+- `storePengantarKk` mengambil penduduk dan no HP dari session `pengantar_kk.*`, mewajibkan
+  penduduk `aktif`, lalu menghapus session itu (sejak `9382c85`).

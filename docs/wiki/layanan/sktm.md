@@ -8,6 +8,7 @@ sources:
   - database/migrations/2026_08_22_053026_create_detail_sktm_table.php
   - resources/views/admin/surat/sktm.blade.php
   - tests/Feature/SktmSubmissionTest.php
+  - tests/Feature/AksesPengajuanPublikTest.php
 updated: 2026-12-18
 ---
 
@@ -28,12 +29,13 @@ kesehatan. Mengikuti [alur pengajuan publik](../concepts/alur-pengajuan-publik.m
 | Folder file | `pengajuan/sktm/{id}/` |
 | View | `resources/views/public/layanan/sktm/{sktm,form,berhasil}.blade.php` |
 | Template surat | `admin.surat.sktm` |
-| Test | `SktmSubmissionTest` |
+| Test | `SktmSubmissionTest`, `AksesPengajuanPublikTest` |
 
 Catatan:
 
-- `formSktm` membersihkan session `sktm.*` jika penduduk tidak valid; ini satu-satunya alur
-  yang memanggil `session()->forget()`.
+- `formSktm` membersihkan session `sktm.*` jika penduduk tidak valid. `storeSktm` mengambil
+  penduduk dan no HP dari session, mewajibkan penduduk `aktif`, dan menghapus session setelah
+  sukses (sejak `9382c85`, sama seperti layanan lain).
 - Kode SKTM memakai FQCN inline (`\App\Models\Layanan`) di beberapa tempat, beda gaya dengan
   method lain.
 - `SktmSubmissionTest` memalsukan disk `local`, bukan `public` (lihat [testing](../concepts/testing.md)).

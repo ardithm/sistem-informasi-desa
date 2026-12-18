@@ -25,7 +25,8 @@ cp .env.example .env && php artisan key:generate   # lalu isi DB_* (MySQL)
 php artisan migrate --seed                        # admin dev: admin / admin12345
 php artisan storage:link
 php artisan serve                                 # + `npm run dev` di terminal lain
-php artisan test                                  # butuh pdo_mysql + DB pelayanan_desa_testing
+php artisan test                                  # MySQL: butuh pdo_mysql + DB pelayanan_desa_testing
+DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test   # tanpa MySQL
 php artisan test --filter=DomisiliFlowTest        # satu test
 vendor/bin/pint --dirty                           # format file yang berubah saja
 npm run build
@@ -54,11 +55,12 @@ npm run wiki:lint                                 # cek mekanis wiki
 - Unggahan: `mimes:jpg,jpeg,png,pdf`, `max:2048`.
 - Kode layanan (`SKD`, dst.) dan nilai status di-hardcode di banyak tempat. Saat mengubahnya,
   grep seluruh `app/` dan `resources/views/`.
-- Migrasi: jangan edit migrasi yang sudah ada, buat migrasi baru. Raw SQL khusus MySQL sudah ada,
-  jadi test tidak bisa memakai SQLite.
+- Migrasi: jangan edit migrasi yang sudah ada, buat migrasi baru. Migrasi harus jalan di MySQL
+  dan SQLite (test); raw SQL khusus MySQL wajib diberi cabang `DB::getDriverName()`.
 - UI: pakai token Tailwind `adm-*`, jangan hex langsung. Script admin harus tahan di-init ulang
   karena `resources/js/admin-navigation.js` menukar konten tanpa reload.
-- PHP style: Laravel Pint. Banyak file lama belum ter-format; jangan format massal di commit fitur.
+- PHP style: Laravel Pint (seluruh kode sudah ter-format). Commit formatting murni pakai tipe
+  `style:` agar diabaikan deteksi halaman basi di `wiki:lint`.
 
 ## Cara kerja
 
@@ -67,7 +69,10 @@ npm run wiki:lint                                 # cek mekanis wiki
   `tests/Feature/` (`RefreshDatabase`, `Storage::fake('public')`, `UploadedFile::fake()`).
   Untuk bug, tulis test yang gagal dulu.
 - Input dari route publik adalah input tidak tepercaya: jangan percaya hidden field
-  (mis. `penduduk_id`), ambil identitas dari session/server.
+  (mis. `penduduk_id`), ambil identitas dari session/server. Route publik ber-`{pengajuan}` wajib
+  memakai middleware `akses.pengajuan`; alur layanan wajib memakai `pendudukTerverifikasi()` dan
+  `selesaikanPengajuan()` (lihat `docs/wiki/decisions/0002-akses-pengajuan-publik-berbasis-session.md`).
+- Jangan pakai `WithoutMiddleware` di test: `$errors` view dan middleware keamanan ikut mati.
 - Jangan membaca atau menampilkan isi `.env`. Jangan menjalankan `migrate:fresh`, `db:wipe`,
   atau perintah yang menghapus data tanpa izin eksplisit.
 - Jangan commit atau push kecuali diminta. Pesan commit: Conventional Commits
@@ -75,7 +80,8 @@ npm run wiki:lint                                 # cek mekanis wiki
 
 ## Definition of done
 
-1. Test terkait lulus, atau jelaskan kenapa tidak bisa dijalankan (mis. `pdo_mysql` tidak ada).
+1. Test terkait lulus (MySQL atau SQLite). 22 test scaffold Breeze/`ExampleTest` memang masih
+   gagal (temuan T2); jangan anggap itu regresi, tapi jangan tambah kegagalan baru.
 2. `vendor/bin/pint --dirty` sudah dijalankan.
 3. Wiki disinkronkan dengan `/wiki-sync` jika perilaku, skema DB, route, atau aturan bisnis
    berubah (termasuk menandai temuan audit yang sudah diperbaiki).

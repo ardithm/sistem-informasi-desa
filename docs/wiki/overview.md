@@ -8,6 +8,9 @@ sources:
   - bootstrap/app.php
   - composer.json
   - package.json
+  - app/Http/Middleware/PengajuanAccessMiddleware.php
+  - app/Support/AksesPengajuan.php
+  - app/Providers/AppServiceProvider.php
 updated: 2026-12-18
 ---
 
@@ -63,7 +66,9 @@ Detail peran: [User & peran](entities/user.md).
 | `app/Http/Controllers/AdminPengajuanController.php` | Daftar/detail pengajuan, verifikasi dokumen, proses, terbitkan surat |
 | `app/Http/Controllers/Admin/` | Dashboard, Penduduk, Layanan, Berita, Laporan, AdminUser |
 | `app/Http/Requests/` | FormRequest untuk Berita, Layanan, Penduduk (pola validasi yang disarankan) |
-| `app/Http/Middleware/` | `AdminMiddleware`, `SuperAdminMiddleware` |
+| `app/Http/Middleware/` | `AdminMiddleware`, `SuperAdminMiddleware`, `PengajuanAccessMiddleware` (`akses.pengajuan`) |
+| `app/Support/` | `AksesPengajuan` — daftar pengajuan yang boleh dibuka session warga |
+| `app/Providers/AppServiceProvider.php` | Rate limiter `verifikasi-publik` |
 | `app/Models/` | 13 model Eloquent, nama Bahasa Indonesia |
 | `resources/views/public/` | Halaman publik + `layanan/{domisili,pengantar-kk,pengantar-ktp,sktm}/` |
 | `resources/views/admin/` | Panel admin; `admin/surat/*.blade.php` = template PDF surat |
@@ -90,5 +95,7 @@ Halaman entitas: [pengajuan](entities/pengajuan.md), [penduduk](entities/pendudu
 
 ## Kondisi saat ini
 
-Audit awal 2026-12-18 menemukan beberapa celah keamanan dan bug pada alur publik.
+Audit awal 2026-12-18 menemukan celah keamanan dan bug pada alur publik. Dua temuan keamanan
+tinggi (IDOR dan bypass verifikasi NIK) sudah diperbaiki
+([ADR 0002](decisions/0002-akses-pengajuan-publik-berbasis-session.md)); sisanya masih terbuka.
 Baca [temuan audit awal](analyses/2026-12-18-audit-awal.md) sebelum mengubah alur layanan atau status.

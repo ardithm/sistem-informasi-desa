@@ -36,10 +36,11 @@ Aturan wiki: [SCHEMA.md](SCHEMA.md). Riwayat perubahan: [log.md](log.md).
 ## Keputusan (ADR)
 
 - [ADR 0001: Adopsi LLM Wiki](decisions/0001-adopsi-llm-wiki.md) — kenapa dan bagaimana wiki ini dipakai.
+- [ADR 0002: Akses pengajuan publik berbasis session](decisions/0002-akses-pengajuan-publik-berbasis-session.md) — perbaikan IDOR & bypass NIK; aturan wajib untuk route publik baru.
 
 ## Analisis
 
-- [Temuan audit awal](analyses/2026-12-18-audit-awal.md) — celah keamanan (IDOR, bypass NIK), bug, tech debt; status per temuan.
+- [Temuan audit awal](analyses/2026-12-18-audit-awal.md) — keamanan, bug, tech debt dengan status per temuan (S1/S2 IDOR & bypass NIK sudah selesai).
 
 ## Sumber
 

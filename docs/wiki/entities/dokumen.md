@@ -8,6 +8,7 @@ sources:
   - database/migrations/2026_08_29_095828_rename_staus_verifikasi_to_status_verifikasi_in_dokumens_table.php
   - app/Http/Controllers/PublicController.php
   - app/Http/Controllers/AdminPengajuanController.php
+  - app/Http/Middleware/PengajuanAccessMiddleware.php
 updated: 2026-12-18
 ---
 
@@ -37,4 +38,6 @@ per satu oleh admin. Status dokumen menentukan status pengajuan (lihat
   dengan nama acak dari `UploadedFile::store()`.
 - Disk `public` berarti file dapat diakses lewat URL `/storage/...` jika path-nya diketahui
   (setelah `php artisan storage:link`). Lihat [temuan audit](../analyses/2026-12-18-audit-awal.md).
-- Unggah ulang (revisi) selalu menyimpan ke `pengajuan/domisili/{id}/` apa pun layanannya — bug kecil.
+- Unggah ulang (revisi) hanya bisa dari session yang punya akses ke pengajuannya
+  ([alur pengajuan publik](../concepts/alur-pengajuan-publik.md#hak-akses-ke-halaman-pengajuan)),
+  dan selalu menyimpan ke `pengajuan/domisili/{id}/` apa pun layanannya — bug kecil (B4).

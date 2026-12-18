@@ -16,3 +16,19 @@ seeder, test) dan `README.md`.
 - Keputusan: `0001-adopsi-llm-wiki`.
 - Analisis: `2026-12-18-audit-awal` (2 temuan keamanan tinggi: IDOR status publik, bypass verifikasi NIK).
 - Belum ada sumber di `docs/raw/`; kandidat: panduan desain admin, contoh surat fisik, aturan penomoran surat.
+
+## [2026-12-18] sync | Perbaikan keamanan alur publik, migrasi portabel, Pint
+
+Sumber: commit `08a38de` (style: Pint), `f06fb5b` (migrasi role portabel), `9382c85`
+(fix keamanan IDOR + bypass NIK).
+
+- Baru: `decisions/0002-akses-pengajuan-publik-berbasis-session`.
+- `analyses/2026-12-18-audit-awal`: S1, S2, T4 selesai; T1, T2 sebagian.
+- `concepts/alur-pengajuan-publik`: ditulis ulang (identitas dari session, middleware
+  `akses.pengajuan`, rate limiter `verifikasi-publik`, checklist layanan baru).
+- `concepts/testing`: jalur SQLite, `AksesPengajuanPublikTest`, larangan `WithoutMiddleware`, status 28 lulus/22 gagal (Breeze).
+- Disesuaikan: `concepts/verifikasi-dan-revisi-dokumen`, `concepts/penerbitan-surat`,
+  `concepts/status-pengajuan`, `entities/{user,dokumen,pengajuan}`, `layanan/*`, `overview`, `index`.
+- `entities/berita`: dicek, tidak berubah (`updated` dinaikkan).
+- Skema: `updated` boleh berisi jam; `wiki:lint` kini membandingkan waktu commit sumber vs
+  halaman dan mengabaikan commit `style:` (sebelumnya drift di hari yang sama tidak terdeteksi).

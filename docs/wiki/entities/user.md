@@ -27,7 +27,7 @@ email); tabel `users` tidak punya kolom email.
 | `name` | string(100) | |
 | `username` | string(50), unique | Disimpan lowercase oleh `AdminUserController` |
 | `password` | string, cast `hashed` | |
-| `role` | enum `super_admin`, `admin`, `petugas` | Enum awal `admin`, `petugas`; `super_admin` ditambah migrasi 2026_09_09 dengan **raw SQL khusus MySQL** |
+| `role` | enum `super_admin`, `admin`, `petugas` | Enum awal `admin`, `petugas`; `super_admin` ditambah migrasi 2026_09_09 (raw SQL di MySQL/MariaDB, schema builder `->change()` di driver lain) |
 | `is_active` | boolean | |
 
 Helper model: `isAdmin()` (admin atau super_admin), `isSuperAdmin()`.
@@ -41,7 +41,9 @@ Helper model: `isAdmin()` (admin atau super_admin), `isSuperAdmin()`.
 | `super_admin` | `SuperAdminMiddleware` | `role` = `super_admin` |
 
 Alias didaftarkan di `bootstrap/app.php`. Semua route `/admin/*` memakai `auth` + `admin`;
-manajemen user (`/admin/users*`) tambahan `super_admin`.
+manajemen user (`/admin/users*`) tambahan `super_admin`. Alias lain di file itu,
+`akses.pengajuan`, bukan untuk user login melainkan untuk halaman pengajuan warga (lihat
+[alur pengajuan publik](../concepts/alur-pengajuan-publik.md#hak-akses-ke-halaman-pengajuan)).
 
 Catatan:
 

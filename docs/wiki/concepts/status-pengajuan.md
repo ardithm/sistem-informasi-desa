@@ -7,6 +7,7 @@ sources:
   - app/Http/Controllers/AdminPengajuanController.php
   - app/Http/Controllers/PublicController.php
   - routes/web.php
+  - app/Http/Middleware/PengajuanAccessMiddleware.php
 updated: 2026-12-18
 ---
 
@@ -34,7 +35,7 @@ stateDiagram-v2
 |---|---|---|---|
 | Warga mengajukan | `PublicController::store*()` | — | `status = menunggu` |
 | Admin memverifikasi satu dokumen | `AdminPengajuanController::verifikasiDokumen()` | **tidak ada cek status pengajuan** | Hitung ulang dari semua dokumen: ada `ditolak` → `ditolak`; else ada `tidak_valid` → `perlu_perbaikan`; else semua `valid` → `diverifikasi`; else tidak berubah |
-| Warga unggah ulang | `PublicController::revisiDokumen()` | dokumen `tidak_valid`/`ditolak` | dokumen → `menunggu`, pengajuan → `menunggu` |
+| Warga unggah ulang | `PublicController::revisiDokumen()` | dokumen `tidak_valid`/`ditolak`, session punya akses ke pengajuan (`akses.pengajuan`) | dokumen → `menunggu`, pengajuan → `menunggu` |
 | Admin proses | `AdminPengajuanController::proses()` | status `diverifikasi` | `diproses`, isi `diproses_oleh`, `tanggal_diproses` |
 | Admin terbitkan surat | `AdminPengajuanController::terbitkanSurat()` | status `diproses`, belum ada surat | buat [surat](../entities/surat.md) + PDF, `selesai`, `tanggal_selesai` |
 

@@ -8,6 +8,7 @@ sources:
   - database/migrations/2026_08_22_052226_create_detail_domisili_table.php
   - resources/views/admin/surat/domisili.blade.php
   - tests/Feature/DomisiliFlowTest.php
+  - tests/Feature/AksesPengajuanPublikTest.php
 updated: 2026-12-18
 ---
 
@@ -29,7 +30,7 @@ dan yang paling ketat validasinya.
 | Folder file | `pengajuan/domisili/{id}/` |
 | View | `resources/views/public/layanan/domisili/{domisili,form,berhasil}.blade.php` |
 | Template surat | `admin.surat.domisili` |
-| Test | `DomisiliFlowTest` |
+| Test | `DomisiliFlowTest`, `AksesPengajuanPublikTest` |
 
-Beda dengan layanan lain: `storeDomisili` mengecek ulang bahwa penduduk `aktif` dan layanan
-ber-kode `SKD` saat store; layanan lain tidak.
+Seperti layanan lain sejak `9382c85`, `storeDomisili` mengambil penduduk dan no HP dari session
+`domisili.*` (bukan dari form), mewajibkan penduduk `aktif`, lalu menghapus session itu.
