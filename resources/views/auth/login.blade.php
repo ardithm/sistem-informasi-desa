@@ -139,11 +139,9 @@
                         <span class="text-[13px] text-adm-text-body">Ingat saya</span>
                     </label>
 
-                    @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="text-[13px] font-medium text-adm-primary hover:underline transition">
-                        Lupa kata sandi?
-                    </a>
-                    @endif
+                    <span class="text-[12px] text-adm-text-muted text-right">
+                        Lupa kata sandi? Silakan hubungi Super Administrator.
+                    </span>
                 </div>
 
                 {{-- Submit Button --}}

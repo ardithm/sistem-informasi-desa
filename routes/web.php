@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LayananController;
 use App\Http\Controllers\Admin\PendudukController;
 use App\Http\Controllers\AdminPengajuanController;
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
@@ -274,6 +275,17 @@ Route::middleware(['auth', 'admin'])
             '/laporan/cetak-surat',
             [LaporanController::class, 'cetakSuratKeluar']
         )->name('laporan.cetak-surat');
+
+        // Ubah kata sandi akun sendiri (admin dan super admin)
+        Route::get(
+            '/kata-sandi',
+            [PasswordController::class, 'edit']
+        )->name('password.edit');
+
+        Route::put(
+            '/kata-sandi',
+            [PasswordController::class, 'update']
+        )->name('password.update');
 
         /*
         |--------------------------------------------------------------------------
