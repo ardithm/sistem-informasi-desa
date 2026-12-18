@@ -1,0 +1,67 @@
+---
+title: User & peran
+type: entity
+tags: [auth, otorisasi, admin]
+sources:
+  - app/Models/User.php
+  - database/migrations/0001_01_01_000000_create_users_table.php
+  - database/migrations/2026_09_09_000001_add_super_admin_to_users_role_table.php
+  - app/Http/Middleware/AdminMiddleware.php
+  - app/Http/Middleware/SuperAdminMiddleware.php
+  - app/Http/Controllers/Admin/AdminUserController.php
+  - bootstrap/app.php
+  - database/seeders/DatabaseSeeder.php
+  - app/Http/Requests/Auth/LoginRequest.php
+updated: 2026-12-18
+---
+
+# User & peran
+
+Akun hanya untuk petugas desa. Warga tidak punya akun. Login memakai **username** (bukan
+email); tabel `users` tidak punya kolom email.
+
+## Field (`users`)
+
+| Field | Tipe | Catatan |
+|---|---|---|
+| `name` | string(100) | |
+| `username` | string(50), unique | Disimpan lowercase oleh `AdminUserController` |
+| `password` | string, cast `hashed` | |
+| `role` | enum `super_admin`, `admin`, `petugas` | Enum awal `admin`, `petugas`; `super_admin` ditambah migrasi 2026_09_09 dengan **raw SQL khusus MySQL** |
+| `is_active` | boolean | |
+
+Helper model: `isAdmin()` (admin atau super_admin), `isSuperAdmin()`.
+
+## Otorisasi
+
+| Middleware (alias) | Lokasi | Syarat |
+|---|---|---|
+| `auth` | Laravel | Sudah login |
+| `admin` | `AdminMiddleware` | `role` ∈ {`admin`, `super_admin`}, selain itu 403 |
+| `super_admin` | `SuperAdminMiddleware` | `role` = `super_admin` |
+
+Alias didaftarkan di `bootstrap/app.php`. Semua route `/admin/*` memakai `auth` + `admin`;
+manajemen user (`/admin/users*`) tambahan `super_admin`.
+
+Catatan:
+
+- Role `petugas` tidak lolos `admin` sehingga tidak bisa masuk panel mana pun.
+- `is_active` dicek saat login (`LoginRequest::authenticate()` menyertakan `is_active => true`
+  pada kredensial), tetapi **tidak** dicek middleware: user yang dinonaktifkan saat sedang
+  login tetap punya sesi aktif sampai logout/kedaluwarsa.
+- Login dibatasi rate limit per `username|ip` (bawaan Breeze). Setelah login diarahkan ke
+  `admin.dashboard`.
+- Tidak ada Policy/Gate; otorisasi hanya di level route.
+
+## Manajemen akun (super admin)
+
+`AdminUserController`: hanya akun ber-role `admin` yang bisa diedit; tidak bisa
+menonaktifkan/menghapus diri sendiri; super admin terakhir tidak bisa dihapus; user yang
+sudah menerbitkan surat tidak bisa dihapus.
+
+## Seeder & super admin
+
+`DatabaseSeeder` membuat `admin` / `admin12345` dengan role **`admin`** (kredensial dev saja).
+Migrasi 2026_09_09 mempromosikan username `admin` menjadi `super_admin`, tetapi pada instalasi
+baru migrasi berjalan sebelum seeder, sehingga **tidak ada super admin setelah
+`migrate --seed`**. Lihat [temuan audit](../analyses/2026-12-18-audit-awal.md).

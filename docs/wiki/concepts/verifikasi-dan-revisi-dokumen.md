@@ -1,0 +1,46 @@
+---
+title: Verifikasi & revisi dokumen
+type: concept
+tags: [alur, dokumen, admin, publik]
+sources:
+  - app/Http/Controllers/AdminPengajuanController.php
+  - app/Http/Controllers/PublicController.php
+  - resources/views/public/revisi.blade.php
+updated: 2026-12-18
+---
+
+# Verifikasi & revisi dokumen
+
+Siklus antara admin dan warga untuk memastikan setiap [dokumen](../entities/dokumen.md) layak
+sebelum pengajuan diproses.
+
+## Sisi admin
+
+`PATCH /admin/pengajuan/dokumen/{dokumen}/verifikasi` → `AdminPengajuanController::verifikasiDokumen()`.
+
+- Input: `status_verifikasi` ∈ {`valid`, `tidak_valid`, `ditolak`}, `catatan` (opsional, ≤1000).
+- Setelah dokumen diperbarui, status pengajuan dihitung ulang dari seluruh dokumennya
+  (aturan di [status pengajuan](status-pengajuan.md)).
+- `tidak_valid` = perlu diperbaiki; `ditolak` = dokumen tidak diterima. Keduanya membuka
+  form revisi untuk warga.
+
+## Sisi warga
+
+Dari halaman hasil status (`status.hasil`), dokumen berstatus `tidak_valid`/`ditolak`
+menampilkan tautan ke `GET /status-pengajuan/{pengajuan}/revisi/{dokumen}`.
+
+`PublicController::revisiDokumen()`:
+
+1. Pastikan `dokumen.pengajuan_id` = pengajuan di URL (selain itu 404).
+2. Pastikan status dokumen `tidak_valid`/`ditolak`.
+3. Validasi file (`jpg,jpeg,png,pdf`, ≤2 MB), simpan ke `pengajuan/domisili/{id}/`
+   (hardcode, berlaku untuk semua layanan).
+4. Timpa metadata dokumen, reset `status_verifikasi = menunggu`, `catatan = null`.
+5. Set pengajuan `menunggu`.
+
+File lama **tidak dihapus** dari disk saat diganti.
+
+## Catatan keamanan
+
+Route revisi tidak memeriksa bahwa pengunggah adalah pemilik pengajuan; cukup menebak ID
+pengajuan + ID dokumen. Lihat [temuan audit](../analyses/2026-12-18-audit-awal.md).

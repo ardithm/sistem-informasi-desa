@@ -17,3 +17,7 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# Claude Code (personal)
+.claude/settings.local.json
+CLAUDE.local.md

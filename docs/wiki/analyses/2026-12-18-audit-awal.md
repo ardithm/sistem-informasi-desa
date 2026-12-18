@@ -1,0 +1,70 @@
+---
+title: Temuan audit awal (bootstrap wiki)
+type: analysis
+tags: [audit, keamanan, bug, tech-debt]
+sources:
+  - app/Http/Controllers/PublicController.php
+  - app/Http/Controllers/AdminPengajuanController.php
+  - routes/web.php
+  - routes/auth.php
+  - database/seeders/DatabaseSeeder.php
+  - database/migrations/2026_09_09_000001_add_super_admin_to_users_role_table.php
+  - tests/Feature/SktmSubmissionTest.php
+  - phpunit.xml
+updated: 2026-12-18
+---
+
+# Temuan audit awal
+
+Ditemukan saat membaca codebase untuk menyusun wiki (2026-12-18). **Belum ada yang
+diperbaiki.** Saat memperbaiki satu temuan, ubah statusnya di sini menjadi
+`selesai (YYYY-MM-DD, commit)` dan jalankan `/wiki-sync`.
+
+Severity: **Tinggi** = data warga bocor/dimanipulasi; **Sedang** = alur rusak atau data salah;
+**Rendah** = kerapian/tech debt.
+
+## Keamanan
+
+| # | Severity | Temuan | Lokasi | Status |
+|---|---|---|---|---|
+| S1 | Tinggi | **IDOR di route status publik.** `status.hasil`, `status.surat`, `status.revisi*`, dan `layanan.*.berhasil` menerima ID pengajuan numerik tanpa cek kepemilikan. Siapa pun bisa menebak ID untuk melihat nama/status, mengunduh PDF surat (berisi data pribadi), atau mengganti dokumen orang lain. | `PublicController::hasilStatus`, `lihatSurat`, `formRevisiDokumen`, `revisiDokumen`, `*Berhasil` | terbuka |
+| S2 | Tinggi | **Bypass verifikasi NIK.** `store*` memakai `penduduk_id` dari hidden input, tidak dicocokkan dengan session hasil verifikasi. Pengajuan bisa dibuat atas nama penduduk mana pun (termasuk `tidak_aktif`, kecuali domisili). | `PublicController::storePengantarKtp`, `storePengantarKk`, `storeSktm`, `storeDomisili` | terbuka |
+| S3 | Sedang | Dokumen identitas (KTP/KK) disimpan di disk `public` → bisa diakses lewat `/storage/...` bila path bocor. Nama file acak mengurangi risiko, tetapi dokumen sensitif sebaiknya di disk privat dan dilayani lewat route berotorisasi. | `store*`, `revisiDokumen` | terbuka |
+| S4 | Rendah | Pesan exception mentah ditampilkan ke admin saat penerbitan surat gagal. | `AdminPengajuanController::terbitkanSurat` | terbuka |
+| S5 | Rendah | Kredensial seeder `admin` / `admin12345` — pastikan tidak dipakai di produksi. | `DatabaseSeeder` | terbuka |
+
+Arah perbaikan S1/S2 (perlu keputusan): pakai `nomor_pengajuan` + verifikasi (mis. NIK atau
+no HP) untuk akses status, atau signed URL (`URL::signedRoute`); ambil `penduduk_id` hanya dari
+session di `store*`, lalu `session()->forget()` setelah sukses.
+
+## Bug / alur
+
+| # | Severity | Temuan | Lokasi | Status |
+|---|---|---|---|---|
+| B1 | Sedang | Route `admin.pengajuan.selesai` mengarah ke method `selesai()` yang tidak ada → 500. | `routes/web.php` | terbuka |
+| B2 | Sedang | Instalasi baru tidak punya super admin: migrasi promosi `admin` → `super_admin` jalan sebelum seeder, seeder membuat role `admin`. Manajemen user tidak bisa diakses. | `DatabaseSeeder`, migrasi 2026_09_09 | terbuka |
+| B3 | Sedang | `verifikasiDokumen()` tidak mengecek status pengajuan; bisa memundurkan pengajuan `diproses`/`selesai`. | `AdminPengajuanController::verifikasiDokumen` | terbuka |
+| B4 | Rendah | Revisi dokumen selalu disimpan ke `pengajuan/domisili/{id}/` apa pun layanannya; file lama tidak dihapus. | `PublicController::revisiDokumen` | terbuka |
+| B5 | Rendah | PDF yang sudah ditulis ke disk tidak terhapus bila transaksi penerbitan gagal. | `AdminPengajuanController::terbitkanSurat` | terbuka |
+| B6 | Rendah | `riwayat_pengajuans` dan `anggota_pengajuan` tidak pernah diisi. | lihat [pengajuan](../entities/pengajuan.md) | terbuka |
+| B7 | Rendah | Template surat masih berisi placeholder `[NAMA DESA]` dkk. | `resources/views/admin/surat/` | terbuka |
+
+## Lingkungan & tooling
+
+| # | Severity | Temuan | Status |
+|---|---|---|---|
+| T1 | Sedang | Test butuh MySQL + `pdo_mysql`; di mesin dev saat ini 31/32 test gagal `could not find driver`. | terbuka |
+| T2 | Rendah | Test scaffold Breeze (register, profile, email) tidak cocok dengan app; `routes/auth.php` meng-import controller yang tidak ada. | terbuka |
+| T3 | Rendah | `SktmSubmissionTest` memalsukan disk `local`, bukan `public`. | terbuka |
+| T4 | Rendah | ±30 file belum sesuai Laravel Pint. Disarankan satu commit `style: pint` terpisah sebelum refactor. | terbuka |
+| T5 | Rendah | Tidak ada `.env.example` di repo awal (ditambahkan saat bootstrap wiki). | selesai (2026-12-18) |
+
+## Tech debt
+
+- Empat alur layanan disalin-tempel di `PublicController` (±1.250 baris). Kandidat: service class
+  per layanan + FormRequest, atau satu controller generik berbasis konfigurasi layanan.
+- Nilai status di-hardcode di banyak tempat; kandidat PHP backed enum `StatusPengajuan`.
+- Kode layanan (`SKD`, dst.) di-hardcode; kandidat enum atau konstanta di model `Layanan`.
+
+Terkait: [alur pengajuan publik](../concepts/alur-pengajuan-publik.md),
+[status pengajuan](../concepts/status-pengajuan.md), [testing](../concepts/testing.md).
