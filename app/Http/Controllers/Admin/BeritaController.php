@@ -229,18 +229,17 @@ class BeritaController extends Controller
 
         while (
             Berita::where('slug', $slug)
-            ->when(
-                $ignoreId,
-                fn($query) =>
-                $query->where(
-                    'id',
-                    '!=',
-                    $ignoreId
+                ->when(
+                    $ignoreId,
+                    fn ($query) => $query->where(
+                        'id',
+                        '!=',
+                        $ignoreId
+                    )
                 )
-            )
-            ->exists()
+                ->exists()
         ) {
-            $slug = $originalSlug . '-' . $counter;
+            $slug = $originalSlug.'-'.$counter;
             $counter++;
         }
 

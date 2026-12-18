@@ -38,7 +38,7 @@ class PasswordResetLinkController extends Controller
 
         $user = User::where('username', trim($request->username))->first();
 
-        if (!$user) {
+        if (! $user) {
             return back()
                 ->withInput($request->only('username', 'name'))
                 ->withErrors(['username' => 'Akun dengan username tersebut tidak ditemukan dalam sistem.']);
@@ -51,7 +51,7 @@ class PasswordResetLinkController extends Controller
                 ->withErrors(['name' => 'Nama lengkap tidak cocok dengan data akun ini. Jika lupa, silakan hubungi Super Administrator.']);
         }
 
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             return back()
                 ->withInput($request->only('username', 'name'))
                 ->withErrors(['username' => 'Akun ini sedang dinonaktifkan. Silakan hubungi Super Administrator untuk mengaktifkan kembali akun Anda.']);
@@ -62,6 +62,6 @@ class PasswordResetLinkController extends Controller
             'password' => Hash::make($request->password),
         ])->save();
 
-        return redirect()->route('login')->with('status', 'Kata sandi untuk akun ' . $user->username . ' berhasil diperbarui! Silakan masuk dengan kata sandi baru Anda.');
+        return redirect()->route('login')->with('status', 'Kata sandi untuk akun '.$user->username.' berhasil diperbarui! Silakan masuk dengan kata sandi baru Anda.');
     }
 }

@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Pengajuan;
 use App\Models\Dokumen;
-use App\Models\Surat;
 use App\Models\Layanan;
-use Illuminate\View\View;
+use App\Models\Pengajuan;
+use App\Models\Surat;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\View\View;
 
 class AdminPengajuanController extends Controller
 {
@@ -25,7 +25,7 @@ class AdminPengajuanController extends Controller
         $status = $request->input('status');
         $layananId = $request->input('layanan_id');
         $perPage = (int) $request->input('per_page', 10);
-        if (!in_array($perPage, [10, 25, 50, 100])) {
+        if (! in_array($perPage, [10, 25, 50, 100])) {
             $perPage = 10;
         }
 
@@ -113,14 +113,11 @@ class AdminPengajuanController extends Controller
             ],
         ], [
 
-            'status_verifikasi.required' =>
-            'Status verifikasi wajib dipilih.',
+            'status_verifikasi.required' => 'Status verifikasi wajib dipilih.',
 
-            'status_verifikasi.in' =>
-            'Status verifikasi tidak valid.',
+            'status_verifikasi.in' => 'Status verifikasi tidak valid.',
 
-            'catatan.max' =>
-            'Catatan maksimal 1000 karakter.',
+            'catatan.max' => 'Catatan maksimal 1000 karakter.',
         ]);
 
         // Update status dokumen
@@ -271,7 +268,6 @@ class AdminPengajuanController extends Controller
                     );
                 }
 
-
                 /*
             |--------------------------------------------------------------------------
             | 2. Buat nomor surat
@@ -279,13 +275,12 @@ class AdminPengajuanController extends Controller
             */
 
                 $nomorSurat =
-                    '470/' .
-                    $pengajuan->id .
-                    '/' .
-                    $kodeSurat .
-                    '/' .
+                    '470/'.
+                    $pengajuan->id.
+                    '/'.
+                    $kodeSurat.
+                    '/'.
                     now()->format('Y');
-
 
                 /*
             |--------------------------------------------------------------------------
@@ -301,15 +296,13 @@ class AdminPengajuanController extends Controller
                     'diterbitkan_oleh' => Auth::id(),
                 ]);
 
-
                 /*
             |--------------------------------------------------------------------------
             | 4. Tentukan template surat
             |--------------------------------------------------------------------------
             */
 
-                $template = 'admin.surat.' . $namaSurat;
-
+                $template = 'admin.surat.'.$namaSurat;
 
                 /*
             |--------------------------------------------------------------------------
@@ -325,7 +318,6 @@ class AdminPengajuanController extends Controller
                     ]
                 );
 
-
                 /*
             |--------------------------------------------------------------------------
             | 6. Tentukan nama dan lokasi PDF
@@ -333,21 +325,19 @@ class AdminPengajuanController extends Controller
             */
 
                 $namaFile =
-                    'surat-' .
-                    $namaSurat .
-                    '-' .
-                    $pengajuan->id .
+                    'surat-'.
+                    $namaSurat.
+                    '-'.
+                    $pengajuan->id.
                     '.pdf';
 
-
                 $pathFile =
-                    'pengajuan/' .
-                    $namaSurat .
-                    '/' .
-                    $pengajuan->id .
-                    '/' .
+                    'pengajuan/'.
+                    $namaSurat.
+                    '/'.
+                    $pengajuan->id.
+                    '/'.
                     $namaFile;
-
 
                 /*
             |--------------------------------------------------------------------------
@@ -360,7 +350,6 @@ class AdminPengajuanController extends Controller
                     $pdf->output()
                 );
 
-
                 /*
             |--------------------------------------------------------------------------
             | 8. Simpan path PDF
@@ -370,7 +359,6 @@ class AdminPengajuanController extends Controller
                 $surat->update([
                     'file_pdf' => $pathFile,
                 ]);
-
 
                 /*
             |--------------------------------------------------------------------------
@@ -384,7 +372,6 @@ class AdminPengajuanController extends Controller
                 ]);
             });
 
-
             return back()->with(
                 'success',
                 'Surat berhasil diterbitkan dan pengajuan telah diselesaikan.'
@@ -393,7 +380,7 @@ class AdminPengajuanController extends Controller
 
             return back()->with(
                 'error',
-                'Surat gagal diterbitkan: ' . $e->getMessage()
+                'Surat gagal diterbitkan: '.$e->getMessage()
             );
         }
     }
@@ -402,21 +389,21 @@ class AdminPengajuanController extends Controller
     {
         $surat = $pengajuan->surat;
 
-        if (!$surat) {
+        if (! $surat) {
             return back()->with(
                 'error',
                 'Surat untuk pengajuan ini belum diterbitkan.'
             );
         }
 
-        if (!$surat->file_pdf) {
+        if (! $surat->file_pdf) {
             return back()->with(
                 'error',
                 'File surat belum tersedia.'
             );
         }
 
-        if (!Storage::disk('public')->exists($surat->file_pdf)) {
+        if (! Storage::disk('public')->exists($surat->file_pdf)) {
             return back()->with(
                 'error',
                 'File surat tidak ditemukan di penyimpanan.'

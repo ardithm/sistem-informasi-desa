@@ -3,20 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Berita;
-use App\Models\Penduduk;
-use App\Models\Layanan;
-use App\Models\Pengajuan;
-use App\Models\Dokumen;
 use App\Models\DetailDomisili;
-use Illuminate\Http\Request;
+use App\Models\Dokumen;
+use App\Models\Layanan;
+use App\Models\Penduduk;
+use App\Models\Pengajuan;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-
-
-
+use Illuminate\View\View;
 
 class PublicController extends Controller
 {
@@ -128,7 +125,7 @@ class PublicController extends Controller
             ->where('status_penduduk', 'aktif')
             ->first();
 
-        if (!$penduduk) {
+        if (! $penduduk) {
             return back()
                 ->withInput()
                 ->withErrors([
@@ -156,7 +153,7 @@ class PublicController extends Controller
         $layananId = session('domisili.layanan_id');
         $noHp = session('domisili.no_hp');
 
-        if (!$pendudukId || !$layananId || !$noHp) {
+        if (! $pendudukId || ! $layananId || ! $noHp) {
             return redirect()
                 ->route('layanan.domisili')
                 ->withErrors([
@@ -272,7 +269,7 @@ class PublicController extends Controller
             ->where('aktif', true)
             ->firstOrFail();
 
-        $nomorPengajuan = 'SKD-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(4));
+        $nomorPengajuan = 'SKD-'.now()->format('YmdHis').'-'.Str::upper(Str::random(4));
 
         $result = DB::transaction(function () use (
             $request,
@@ -299,7 +296,7 @@ class PublicController extends Controller
             $ktp = $request->file('ktp');
 
             $ktpPath = $ktp->store(
-                'pengajuan/domisili/' . $pengajuan->id,
+                'pengajuan/domisili/'.$pengajuan->id,
                 'public'
             );
 
@@ -316,7 +313,7 @@ class PublicController extends Controller
             $kk = $request->file('kk');
 
             $kkPath = $kk->store(
-                'pengajuan/domisili/' . $pengajuan->id,
+                'pengajuan/domisili/'.$pengajuan->id,
                 'public'
             );
 
@@ -335,7 +332,7 @@ class PublicController extends Controller
                 $suratRtRw = $request->file('surat_rt_rw');
 
                 $suratRtRwPath = $suratRtRw->store(
-                    'pengajuan/domisili/' . $pengajuan->id,
+                    'pengajuan/domisili/'.$pengajuan->id,
                     'public'
                 );
 
@@ -405,7 +402,7 @@ class PublicController extends Controller
             ->where('status_penduduk', 'aktif')
             ->first();
 
-        if (!$penduduk) {
+        if (! $penduduk) {
             return back()
                 ->withInput()
                 ->withErrors([
@@ -432,7 +429,7 @@ class PublicController extends Controller
         $layananId = session('pengantar_ktp.layanan_id');
         $noHp = session('pengantar_ktp.no_hp');
 
-        if (!$pendudukId || !$layananId || !$noHp) {
+        if (! $pendudukId || ! $layananId || ! $noHp) {
             return redirect()
                 ->route('layanan.pengantar-ktp')
                 ->withErrors([
@@ -499,7 +496,7 @@ class PublicController extends Controller
 
         $pengajuan = DB::transaction(function () use ($validated, $layanan, $penduduk, $request) {
             $pengajuan = Pengajuan::create([
-                'nomor_pengajuan' => 'SKTP-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(4)),
+                'nomor_pengajuan' => 'SKTP-'.now()->format('YmdHis').'-'.strtoupper(Str::random(4)),
                 'penduduk_id' => $penduduk->id,
                 'layanan_id' => $layanan->id,
                 'no_hp' => $validated['no_hp'],
@@ -517,13 +514,13 @@ class PublicController extends Controller
             ];
 
             foreach ($dokumen as $field => $jenis) {
-                if (!$request->hasFile($field)) {
+                if (! $request->hasFile($field)) {
                     continue;
                 }
 
                 $file = $request->file($field);
                 $pathFile = $file->store(
-                    'pengajuan/pengantar-ktp/' . $pengajuan->id,
+                    'pengajuan/pengantar-ktp/'.$pengajuan->id,
                     'public'
                 );
 
@@ -596,7 +593,7 @@ class PublicController extends Controller
             ->where('status_penduduk', 'aktif')
             ->first();
 
-        if (!$penduduk) {
+        if (! $penduduk) {
             return back()
                 ->withInput()
                 ->withErrors([
@@ -623,7 +620,7 @@ class PublicController extends Controller
         $layananId = session('pengantar_kk.layanan_id');
         $noHp = session('pengantar_kk.no_hp');
 
-        if (!$pendudukId || !$layananId || !$noHp) {
+        if (! $pendudukId || ! $layananId || ! $noHp) {
             return redirect()
                 ->route('layanan.pengantar-kk')
                 ->withErrors([
@@ -730,7 +727,7 @@ class PublicController extends Controller
 
         $pengajuan = DB::transaction(function () use ($validated, $layanan, $penduduk, $request) {
             $pengajuan = Pengajuan::create([
-                'nomor_pengajuan' => 'SKKK-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(4)),
+                'nomor_pengajuan' => 'SKKK-'.now()->format('YmdHis').'-'.strtoupper(Str::random(4)),
                 'penduduk_id' => $penduduk->id,
                 'layanan_id' => $layanan->id,
                 'no_hp' => $validated['no_hp'],
@@ -749,13 +746,13 @@ class PublicController extends Controller
             ];
 
             foreach ($dokumen as $field => $jenis) {
-                if (!$request->hasFile($field)) {
+                if (! $request->hasFile($field)) {
                     continue;
                 }
 
                 $file = $request->file($field);
                 $pathFile = $file->store(
-                    'pengajuan/pengantar-kk/' . $pengajuan->id,
+                    'pengajuan/pengantar-kk/'.$pengajuan->id,
                     'public'
                 );
 
@@ -805,11 +802,9 @@ class PublicController extends Controller
                 'max:50',
             ],
         ], [
-            'nomor_pengajuan.required' =>
-            'Nomor pengajuan wajib diisi.',
+            'nomor_pengajuan.required' => 'Nomor pengajuan wajib diisi.',
 
-            'nomor_pengajuan.max' =>
-            'Nomor pengajuan maksimal 50 karakter.',
+            'nomor_pengajuan.max' => 'Nomor pengajuan maksimal 50 karakter.',
         ]);
 
         $pengajuan = Pengajuan::with([
@@ -824,7 +819,7 @@ class PublicController extends Controller
             )
             ->first();
 
-        if (!$pengajuan) {
+        if (! $pengajuan) {
 
             return back()
                 ->withInput()
@@ -840,7 +835,7 @@ class PublicController extends Controller
 
     public function sktm()
     {
-        $layanan = \App\Models\Layanan::where('kode', 'SKTM')
+        $layanan = Layanan::where('kode', 'SKTM')
             ->where('aktif', true)
             ->firstOrFail();
 
@@ -872,7 +867,7 @@ class PublicController extends Controller
             ->where('status_penduduk', 'aktif')
             ->first();
 
-        if (!$penduduk) {
+        if (! $penduduk) {
             return back()
                 ->withInput()
                 ->withErrors([
@@ -905,7 +900,7 @@ class PublicController extends Controller
         $no_hp = session('sktm.no_hp');
 
         // Pastikan sudah melakukan verifikasi NIK
-        if (!$pendudukId) {
+        if (! $pendudukId) {
             return redirect()
                 ->route('layanan.sktm')
                 ->with(
@@ -919,7 +914,7 @@ class PublicController extends Controller
             ->where('status_penduduk', 'aktif')
             ->first();
 
-        if (!$penduduk) {
+        if (! $penduduk) {
             session()->forget([
                 'sktm.penduduk_id',
                 'sktm.layanan_id',
@@ -1006,11 +1001,11 @@ class PublicController extends Controller
 
         ]);
 
-        $layanan = \App\Models\Layanan::where('kode', 'SKTM')
+        $layanan = Layanan::where('kode', 'SKTM')
             ->where('aktif', true)
             ->firstOrFail();
 
-        $penduduk = \App\Models\Penduduk::findOrFail(
+        $penduduk = Penduduk::findOrFail(
             $validated['penduduk_id']
         );
 
@@ -1022,8 +1017,8 @@ class PublicController extends Controller
         ) {
 
             $pengajuan = Pengajuan::create([
-                'nomor_pengajuan' => 'SKTM-' . now()->format('YmdHis') . '-' . strtoupper(
-                    \Illuminate\Support\Str::random(4)
+                'nomor_pengajuan' => 'SKTM-'.now()->format('YmdHis').'-'.strtoupper(
+                    Str::random(4)
                 ),
                 'penduduk_id' => $penduduk->id,
                 'layanan_id' => $layanan->id,
@@ -1032,14 +1027,11 @@ class PublicController extends Controller
             ]);
 
             $pengajuan->detailSktm()->create([
-                'jumlah_anggota_keluarga' =>
-                $validated['jumlah_anggota_keluarga'],
+                'jumlah_anggota_keluarga' => $validated['jumlah_anggota_keluarga'],
 
-                'penghasilan_per_bulan' =>
-                $validated['penghasilan_per_bulan'],
+                'penghasilan_per_bulan' => $validated['penghasilan_per_bulan'],
 
-                'keperluan' =>
-                $validated['keperluan'],
+                'keperluan' => $validated['keperluan'],
             ]);
 
             $dokumen = [
@@ -1050,14 +1042,14 @@ class PublicController extends Controller
 
             foreach ($dokumen as $field => $jenis) {
 
-                if (!$request->hasFile($field)) {
+                if (! $request->hasFile($field)) {
                     continue;
                 }
 
                 $file = $request->file($field);
 
                 $pathFile = $file->store(
-                    'pengajuan/sktm/' . $pengajuan->id,
+                    'pengajuan/sktm/'.$pengajuan->id,
                     'public'
                 );
 
@@ -1100,21 +1092,21 @@ class PublicController extends Controller
     {
         $surat = $pengajuan->surat;
 
-        if (!$surat) {
+        if (! $surat) {
             return back()->with(
                 'error',
                 'Surat untuk pengajuan ini belum diterbitkan.'
             );
         }
 
-        if (!$surat->file_pdf) {
+        if (! $surat->file_pdf) {
             return back()->with(
                 'error',
                 'File surat belum tersedia.'
             );
         }
 
-        if (!Storage::disk('public')->exists($surat->file_pdf)) {
+        if (! Storage::disk('public')->exists($surat->file_pdf)) {
             return back()->with(
                 'error',
                 'File surat tidak ditemukan.'
@@ -1138,9 +1130,9 @@ class PublicController extends Controller
 
         // Hanya dokumen yang tidak valid / ditolak
         // yang boleh diperbaiki
-        if (!in_array($dokumen->status_verifikasi, [
+        if (! in_array($dokumen->status_verifikasi, [
             'tidak_valid',
-            'ditolak'
+            'ditolak',
         ])) {
             return redirect()
                 ->route('status')
@@ -1169,7 +1161,7 @@ class PublicController extends Controller
 
         // Hanya dokumen bermasalah yang boleh di-upload ulang
         if (
-            !in_array(
+            ! in_array(
                 $dokumen->status_verifikasi,
                 ['tidak_valid', 'ditolak']
             )
@@ -1190,21 +1182,18 @@ class PublicController extends Controller
                 'max:2048',
             ],
         ], [
-            'dokumen.required' =>
-            'Dokumen wajib diunggah.',
+            'dokumen.required' => 'Dokumen wajib diunggah.',
 
-            'dokumen.mimes' =>
-            'Dokumen harus berupa JPG, JPEG, PNG, atau PDF.',
+            'dokumen.mimes' => 'Dokumen harus berupa JPG, JPEG, PNG, atau PDF.',
 
-            'dokumen.max' =>
-            'Ukuran dokumen maksimal 2 MB.',
+            'dokumen.max' => 'Ukuran dokumen maksimal 2 MB.',
         ]);
 
         $file = $request->file('dokumen');
 
         // Simpan file baru
         $pathFile = $file->store(
-            'pengajuan/domisili/' . $pengajuan->id,
+            'pengajuan/domisili/'.$pengajuan->id,
             'public'
         );
 

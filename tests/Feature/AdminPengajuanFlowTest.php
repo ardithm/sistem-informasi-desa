@@ -2,13 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\Dokumen;
 use App\Models\Layanan;
 use App\Models\Penduduk;
 use App\Models\Pengajuan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -81,11 +79,11 @@ class AdminPengajuanFlowTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->patch('/admin/pengajuan/' . $pengajuan->id . '/proses')
+            ->patch('/admin/pengajuan/'.$pengajuan->id.'/proses')
             ->assertRedirect();
 
         $response = $this->actingAs($admin)
-            ->patch('/admin/pengajuan/' . $pengajuan->id . '/terbitkan-surat');
+            ->patch('/admin/pengajuan/'.$pengajuan->id.'/terbitkan-surat');
 
         $response->assertRedirect();
         $this->assertDatabaseHas('surats', [

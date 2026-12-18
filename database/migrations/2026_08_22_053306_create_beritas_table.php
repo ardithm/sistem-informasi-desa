@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('gambar', 255)->nullable();
             $table->enum('status', [
                 'draft',
-                'published'
+                'published',
             ]);
             $table->dateTIme('published_at')->nullable();
             $table->timestamps();

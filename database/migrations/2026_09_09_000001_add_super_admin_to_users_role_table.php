@@ -15,7 +15,7 @@ return new class extends Migration
 
         // 2. Set akun admin utama menjadi super_admin
         DB::table('users')->where('username', 'admin')->update([
-            'role' => 'super_admin'
+            'role' => 'super_admin',
         ]);
     }
 
@@ -25,7 +25,7 @@ return new class extends Migration
     public function down(): void
     {
         DB::table('users')->where('role', 'super_admin')->update([
-            'role' => 'admin'
+            'role' => 'admin',
         ]);
 
         DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin', 'petugas') NOT NULL DEFAULT 'petugas'");

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Layanan;
+use App\Models\Penduduk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithoutMiddleware;
 use Illuminate\Http\UploadedFile;
@@ -40,7 +41,7 @@ class PengantarKtpFlowTest extends TestCase
             'aktif' => true,
         ]);
 
-        $penduduk = \App\Models\Penduduk::create([
+        $penduduk = Penduduk::create([
             'nik' => '3201010101010002',
             'nama_lengkap' => 'Siti Nurhayati',
             'tempat_lahir' => 'Bandung',

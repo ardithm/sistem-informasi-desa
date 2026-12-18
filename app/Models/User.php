@@ -6,8 +6,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Berita;
 
 class User extends Authenticatable
 {
@@ -66,7 +64,7 @@ class User extends Authenticatable
 
     public function beritas()
     {
-        return $this->hasMany(Berita::class,);
+        return $this->hasMany(Berita::class);
     }
 
     public function isSuperAdmin(): bool

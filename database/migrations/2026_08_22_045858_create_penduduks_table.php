@@ -22,7 +22,7 @@ return new class extends Migration
                 'belum_kawin',
                 'kawin',
                 'cerai_hidup',
-                'cerai_mati'
+                'cerai_mati',
             ]);
             $table->string('pekerjaan', 100);
             $table->text('alamat');

@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Models\Berita;
 use App\Models\Layanan;
 use App\Models\Penduduk;
-use App\Models\Berita;
 use App\Models\Pengajuan;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -15,7 +15,7 @@ class DummyDataSeeder extends Seeder
     public function run(): void
     {
         $admin = User::first();
-        if (!$admin) {
+        if (! $admin) {
             $this->call(DatabaseSeeder::class);
             $admin = User::first();
         }
@@ -324,18 +324,18 @@ class DummyDataSeeder extends Seeder
         $layanans = Layanan::all();
         if ($layanans->isNotEmpty() && count($createdPenduduks) > 0) {
             $statuses = ['menunggu', 'diverifikasi', 'diproses', 'selesai', 'perlu_perbaikan', 'ditolak'];
-            
+
             for ($i = 1; $i <= 15; $i++) {
                 $p = $createdPenduduks[($i - 1) % count($createdPenduduks)];
                 $l = $layanans[($i - 1) % $layanans->count()];
                 $status = $statuses[($i - 1) % count($statuses)];
 
                 Pengajuan::updateOrCreate(
-                    ['nomor_pengajuan' => 'REG-' . date('Ymd') . '-' . str_pad($i, 4, '0', STR_PAD_LEFT)],
+                    ['nomor_pengajuan' => 'REG-'.date('Ymd').'-'.str_pad($i, 4, '0', STR_PAD_LEFT)],
                     [
                         'penduduk_id' => $p->id,
                         'layanan_id' => $l->id,
-                        'no_hp' => '0812' . rand(10000000, 99999999),
+                        'no_hp' => '0812'.rand(10000000, 99999999),
                         'status' => $status,
                         'catatan_admin' => $status === 'selesai' ? 'Dokumen telah selesai diproses dan siap diambil.' : null,
                         'diproses_oleh' => in_array($status, ['diproses', 'selesai', 'ditolak']) ? $admin->id : null,

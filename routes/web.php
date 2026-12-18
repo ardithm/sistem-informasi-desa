@@ -1,167 +1,168 @@
 <?php
 
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\PendudukController;
-use App\Http\Controllers\Admin\LayananController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\BeritaController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\LayananController;
+use App\Http\Controllers\Admin\PendudukController;
 use App\Http\Controllers\AdminPengajuanController;
 use App\Http\Controllers\PublicController;
-use App\Models\Berita;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [
     PublicController::class,
-    'home'
+    'home',
 ])->name('home');
 
 Route::get('/profil', [
     PublicController::class,
-    'profil'
+    'profil',
 ])->name('profil');
 
 Route::get('/sejarah', [
     PublicController::class,
-    'sejarah'
+    'sejarah',
 ])->name('sejarah');
 
 Route::get('/visi-misi', [
     PublicController::class,
-    'visiMisi'
+    'visiMisi',
 ])->name('visi-misi');
 
 Route::get('/berita', [
     PublicController::class,
-    'berita'
+    'berita',
 ])->name('berita');
 
 Route::get('/berita/{berita:slug}', [
     PublicController::class,
-    'beritaShow'
+    'beritaShow',
 ])->name('berita.show');
 
 Route::get('/kontak', [
     PublicController::class,
-    'kontak'
+    'kontak',
 ])->name('kontak');
 
 Route::get('/layanan', [
     PublicController::class,
-    'layanan'
+    'layanan',
 ])->name('layanan');
 
 Route::get('/layanan/domisili', [
     PublicController::class,
-    'domisili'
+    'domisili',
 ])->name('layanan.domisili');
 
 Route::post('/layanan/domisili/verifikasi', [
     PublicController::class,
-    'verifikasiDomisili'
+    'verifikasiDomisili',
 ])->name('layanan.domisili.verifikasi');
 
 Route::get('/layanan/domisili/form', [
     PublicController::class,
-    'formDomisili'
+    'formDomisili',
 ])->name('layanan.domisili.form');
 
 Route::post('/layanan/domisili/store', [
     PublicController::class,
-    'storeDomisili'
+    'storeDomisili',
 ])->name('layanan.domisili.store');
 
 Route::get('/layanan/domisili/berhasil/{pengajuan}', [
     PublicController::class,
-    'domisiliBerhasil'
+    'domisiliBerhasil',
 ])->name('layanan.domisili.berhasil');
 
 Route::get('/layanan/pengantar-kk', [
     PublicController::class,
-    'pengantarKk'
+    'pengantarKk',
 ])->name('layanan.pengantar-kk');
 
 Route::post('/layanan/pengantar-kk/verifikasi', [
     PublicController::class,
-    'verifikasiPengantarKk'
+    'verifikasiPengantarKk',
 ])->name('layanan.pengantar-kk.verifikasi');
 
 Route::get('/layanan/pengantar-kk/form', [
     PublicController::class,
-    'formPengantarKk'
+    'formPengantarKk',
 ])->name('layanan.pengantar-kk.form');
 
 Route::post('/layanan/pengantar-kk/store', [
     PublicController::class,
-    'storePengantarKk'
+    'storePengantarKk',
 ])->name('layanan.pengantar-kk.store');
 
 Route::get('/layanan/pengantar-kk/berhasil/{pengajuan}', [
     PublicController::class,
-    'pengantarKkBerhasil'
+    'pengantarKkBerhasil',
 ])->name('layanan.pengantar-kk.berhasil');
 
 Route::get('/layanan/pengantar-ktp', [
     PublicController::class,
-    'pengantarKtp'
+    'pengantarKtp',
 ])->name('layanan.pengantar-ktp');
 
 Route::post('/layanan/pengantar-ktp/verifikasi', [
     PublicController::class,
-    'verifikasiPengantarKtp'
+    'verifikasiPengantarKtp',
 ])->name('layanan.pengantar-ktp.verifikasi');
 
 Route::get('/layanan/pengantar-ktp/form', [
     PublicController::class,
-    'formPengantarKtp'
+    'formPengantarKtp',
 ])->name('layanan.pengantar-ktp.form');
 
 Route::post('/layanan/pengantar-ktp/store', [
     PublicController::class,
-    'storePengantarKtp'
+    'storePengantarKtp',
 ])->name('layanan.pengantar-ktp.store');
 
 Route::get('/layanan/pengantar-ktp/berhasil/{pengajuan}', [
     PublicController::class,
-    'pengantarKtpBerhasil'
+    'pengantarKtpBerhasil',
 ])->name('layanan.pengantar-ktp.berhasil');
 
 Route::get('/layanan/sktm', [
     PublicController::class,
-    'sktm'
+    'sktm',
 ])->name('layanan.sktm');
 
 Route::post('/layanan/sktm/verifikasi', [
     PublicController::class,
-    'verifikasiSktm'
+    'verifikasiSktm',
 ])->name('layanan.sktm.verifikasi');
 
 Route::get('/layanan/sktm/form', [
     PublicController::class,
-    'formSktm'
+    'formSktm',
 ])->name('layanan.sktm.form');
 
 Route::post('/layanan/sktm/store', [
     PublicController::class,
-    'storeSktm'
+    'storeSktm',
 ])->name('layanan.sktm.store');
 
 Route::get('/layanan/sktm/berhasil/{pengajuan}', [
     PublicController::class,
-    'sktmBerhasil'
+    'sktmBerhasil',
 ])->name('layanan.sktm.berhasil');
 
 Route::get('/status-pengajuan', [
     PublicController::class,
-    'status'
+    'status',
 ])->name('status');
 
 Route::post('/status-pengajuan/cek', [
     PublicController::class,
-    'cekStatus'
+    'cekStatus',
 ])->name('status.cek');
 
 Route::get('/status-pengajuan/{pengajuan}/hasil', [
     PublicController::class,
-    'hasilStatus'
+    'hasilStatus',
 ])->name('status.hasil');
 
 Route::get(
@@ -176,7 +177,7 @@ Route::post(
 
 Route::get('/status-pengajuan/{pengajuan}/surat', [
     PublicController::class,
-    'lihatSurat'
+    'lihatSurat',
 ])->name('status.surat');
 
 Route::middleware(['auth', 'admin'])
@@ -248,17 +249,17 @@ Route::middleware(['auth', 'admin'])
 
         Route::get(
             '/laporan',
-            [\App\Http\Controllers\Admin\LaporanController::class, 'index']
+            [LaporanController::class, 'index']
         )->name('laporan.index');
 
         Route::get(
             '/laporan/cetak-penduduk',
-            [\App\Http\Controllers\Admin\LaporanController::class, 'cetakPenduduk']
+            [LaporanController::class, 'cetakPenduduk']
         )->name('laporan.cetak-penduduk');
 
         Route::get(
             '/laporan/cetak-surat',
-            [\App\Http\Controllers\Admin\LaporanController::class, 'cetakSuratKeluar']
+            [LaporanController::class, 'cetakSuratKeluar']
         )->name('laporan.cetak-surat');
 
         /*
@@ -267,15 +268,14 @@ Route::middleware(['auth', 'admin'])
         |--------------------------------------------------------------------------
         */
         Route::middleware('super_admin')->group(function () {
-            Route::get('/users', [\App\Http\Controllers\Admin\AdminUserController::class, 'index'])->name('users.index');
-            Route::get('/users/create', [\App\Http\Controllers\Admin\AdminUserController::class, 'create'])->name('users.create');
-            Route::post('/users', [\App\Http\Controllers\Admin\AdminUserController::class, 'store'])->name('users.store');
-            Route::get('/users/{user}/edit', [\App\Http\Controllers\Admin\AdminUserController::class, 'edit'])->name('users.edit');
-            Route::put('/users/{user}', [\App\Http\Controllers\Admin\AdminUserController::class, 'update'])->name('users.update');
-            Route::patch('/users/{user}/toggle-active', [\App\Http\Controllers\Admin\AdminUserController::class, 'toggleActive'])->name('users.toggle-active');
-            Route::delete('/users/{user}', [\App\Http\Controllers\Admin\AdminUserController::class, 'destroy'])->name('users.destroy');
+            Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+            Route::get('/users/create', [AdminUserController::class, 'create'])->name('users.create');
+            Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+            Route::get('/users/{user}/edit', [AdminUserController::class, 'edit'])->name('users.edit');
+            Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+            Route::patch('/users/{user}/toggle-active', [AdminUserController::class, 'toggleActive'])->name('users.toggle-active');
+            Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
         });
     });
 
-
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
