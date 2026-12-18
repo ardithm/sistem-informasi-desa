@@ -100,6 +100,15 @@ class AdminPengajuanController extends Controller
         Dokumen $dokumen
     ): RedirectResponse {
 
+        // Dokumen terkunci setelah pengajuan diproses agar status tidak mundur.
+        if (! $dokumen->pengajuan->dokumenBisaDiverifikasi()) {
+
+            return back()->with(
+                'error',
+                'Dokumen tidak dapat diubah karena pengajuan sudah diproses.'
+            );
+        }
+
         $validated = $request->validate([
             'status_verifikasi' => [
                 'required',

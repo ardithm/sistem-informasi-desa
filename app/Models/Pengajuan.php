@@ -9,6 +9,17 @@ class Pengajuan extends Model
 {
     use HasFactory;
 
+    /**
+     * Status yang masih mengizinkan admin mengubah status verifikasi dokumen.
+     * Setelah `diproses`, dokumen terkunci agar status pengajuan tidak mundur.
+     */
+    public const STATUS_DOKUMEN_BISA_DIVERIFIKASI = [
+        'menunggu',
+        'perlu_perbaikan',
+        'diverifikasi',
+        'ditolak',
+    ];
+
     protected $fillable = [
         'nomor_pengajuan',
         'penduduk_id',
@@ -27,6 +38,11 @@ class Pengajuan extends Model
             'tanggal_diproses' => 'datetime',
             'tanggal_selesai' => 'datetime',
         ];
+    }
+
+    public function dokumenBisaDiverifikasi(): bool
+    {
+        return in_array($this->status, self::STATUS_DOKUMEN_BISA_DIVERIFIKASI, true);
     }
 
     public function penduduk()

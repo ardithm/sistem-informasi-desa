@@ -78,7 +78,8 @@
                                 </button>
                             </div>
 
-                            {{-- Form Verifikasi Interaktif --}}
+                            {{-- Form Verifikasi Interaktif (terkunci setelah pengajuan diproses) --}}
+                            @if ($pengajuan->dokumenBisaDiverifikasi())
                             <form action="{{ route('admin.pengajuan.dokumen.verifikasi', $dokumen) }}" method="POST" 
                                   class="mt-5 rounded-[10px] bg-adm-canvas p-4 border border-adm-border/60">
                                 @csrf
@@ -134,6 +135,16 @@
                                     </button>
                                 </div>
                             </form>
+                            @else
+                            <div class="mt-5 rounded-[10px] bg-adm-canvas p-4 border border-adm-border/60">
+                                <p class="text-[12px] text-adm-text-muted">
+                                    Dokumen terkunci karena pengajuan sudah {{ str_replace('_', ' ', $pengajuan->status) }}.
+                                </p>
+                                @if ($dokumen->catatan)
+                                <p class="mt-1.5 text-[12px] text-adm-text-main">Catatan: {{ $dokumen->catatan }}</p>
+                                @endif
+                            </div>
+                            @endif
                         </div>
                         @empty
                         <div class="p-8 text-center">

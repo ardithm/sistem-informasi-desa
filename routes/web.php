@@ -246,11 +246,6 @@ Route::middleware(['auth', 'admin'])
         )->name('pengajuan.proses');
 
         Route::patch(
-            '/pengajuan/{pengajuan}/selesai',
-            [AdminPengajuanController::class, 'selesai']
-        )->name('pengajuan.selesai');
-
-        Route::patch(
             '/pengajuan/{pengajuan}/terbitkan-surat',
             [AdminPengajuanController::class, 'terbitkanSurat']
         )->name('pengajuan.terbitkan-surat');
