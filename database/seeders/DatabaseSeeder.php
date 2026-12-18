@@ -13,8 +13,11 @@ class DatabaseSeeder extends Seeder
     {
         /*
         |--------------------------------------------------------------------------
-        | Admin Desa
+        | Admin Desa (super admin pertama)
         |--------------------------------------------------------------------------
+        | Migrasi 2026_09_09 yang mempromosikan `admin` jalan sebelum seeder, jadi
+        | role super_admin harus diberikan di sini agar instalasi baru bisa
+        | mengelola user.
         */
 
         User::updateOrCreate(
@@ -24,7 +27,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Administrator Desa',
                 'password' => Hash::make('admin12345'),
-                'role' => 'admin',
+                'role' => 'super_admin',
                 'is_active' => true,
             ]
         );
