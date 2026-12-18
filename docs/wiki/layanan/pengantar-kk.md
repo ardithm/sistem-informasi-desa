@@ -9,7 +9,7 @@ sources:
   - resources/views/admin/surat/pengantar-kk.blade.php
   - tests/Feature/PengantarKkFlowTest.php
   - tests/Feature/AksesPengajuanPublikTest.php
-updated: 2026-12-18
+updated: 2026-12-18 21:40
 ---
 
 # Surat Pengantar KK (SKKK)
@@ -26,7 +26,7 @@ Surat pengantar dari desa untuk mengurus Kartu Keluarga. Mengikuti
 | Tabel detail | `detail_pengantar_kk`: `nomor_kk` string(16) **nullable**, `keperluan` text |
 | Field form | `nomor_kk` **wajib** ≤16 (beda dengan DB yang nullable), `keperluan` ≤1000 |
 | Dokumen | `ktp` wajib, `kk` wajib, `surat_rt_rw` opsional |
-| Folder file | `pengajuan/pengantar-kk/{id}/` |
+| Folder file | `pengajuan/pengantar-kk/{id}/` di disk privat `pengajuan` |
 | View | `resources/views/public/layanan/pengantar-kk/{pengantar-kk,form,berhasil}.blade.php` |
 | Template surat | `admin.surat.pengantar-kk` |
 | Test | `PengantarKkFlowTest` (halaman awal), `AksesPengajuanPublikTest` (submit) |

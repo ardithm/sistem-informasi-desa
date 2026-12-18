@@ -5,7 +5,7 @@ tags: [adr, dokumentasi, ai]
 sources:
   - CLAUDE.md
   - docs/wiki/SCHEMA.md
-updated: 2026-12-18 19:24
+updated: 2026-12-18 21:40
 ---
 
 # ADR 0001: Adopsi LLM Wiki untuk pengetahuan proyek

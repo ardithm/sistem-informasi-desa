@@ -9,7 +9,7 @@ sources:
   - resources/views/admin/surat/sktm.blade.php
   - tests/Feature/SktmSubmissionTest.php
   - tests/Feature/AksesPengajuanPublikTest.php
-updated: 2026-12-18
+updated: 2026-12-18 21:40
 ---
 
 # Surat Keterangan Tidak Mampu (SKTM)
@@ -26,7 +26,7 @@ kesehatan. Mengikuti [alur pengajuan publik](../concepts/alur-pengajuan-publik.m
 | Tabel detail | `detail_sktm`: `jumlah_anggota_keluarga` unsigned int, `penghasilan_per_bulan` decimal(15,2), `keperluan` text |
 | Field form | `jumlah_anggota_keluarga` integer ≥1, `penghasilan_per_bulan` numeric ≥0, `keperluan` |
 | Dokumen | `ktp` wajib, `kk` wajib, `surat_rt_rw` opsional |
-| Folder file | `pengajuan/sktm/{id}/` |
+| Folder file | `pengajuan/sktm/{id}/` di disk privat `pengajuan` |
 | View | `resources/views/public/layanan/sktm/{sktm,form,berhasil}.blade.php` |
 | Template surat | `admin.surat.sktm` |
 | Test | `SktmSubmissionTest`, `AksesPengajuanPublikTest` |

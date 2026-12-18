@@ -9,7 +9,7 @@ sources:
   - app/Http/Middleware/PengajuanAccessMiddleware.php
   - app/Models/Pengajuan.php
   - resources/views/admin/pengajuan/show.blade.php
-updated: 2026-12-18 21:25
+updated: 2026-12-18 21:40
 ---
 
 # Verifikasi & revisi dokumen
@@ -19,6 +19,8 @@ sebelum pengajuan diproses.
 
 ## Sisi admin
 
+Admin melihat berkas lewat `GET /admin/pengajuan/dokumen/{dokumen}/berkas`
+(`AdminPengajuanController::lihatDokumen()`, dari disk privat), lalu
 `PATCH /admin/pengajuan/dokumen/{dokumen}/verifikasi` → `AdminPengajuanController::verifikasiDokumen()`.
 
 - Hanya bila `$pengajuan->dokumenBisaDiverifikasi()` (status `menunggu`, `perlu_perbaikan`,
@@ -39,12 +41,11 @@ menampilkan tautan ke `GET /status-pengajuan/{pengajuan}/revisi/{dokumen}`.
 
 1. Pastikan `dokumen.pengajuan_id` = pengajuan di URL (selain itu 404).
 2. Pastikan status dokumen `tidak_valid`/`ditolak`.
-3. Validasi file (`jpg,jpeg,png,pdf`, ≤2 MB), simpan ke `pengajuan/domisili/{id}/`
-   (hardcode, berlaku untuk semua layanan).
-4. Timpa metadata dokumen, reset `status_verifikasi = menunggu`, `catatan = null`.
-5. Set pengajuan `menunggu`.
-
-File lama **tidak dihapus** dari disk saat diganti.
+3. Validasi file (`jpg,jpeg,png,pdf`, ≤2 MB), simpan ke `$pengajuan->folderBerkas()` di disk
+   privat `pengajuan` (folder sesuai layanan).
+4. Dalam `DB::transaction`: timpa metadata dokumen, reset `status_verifikasi = menunggu`,
+   `catatan = null`, set pengajuan `menunggu`. Jika gagal, file baru dihapus.
+5. Hapus file lama dari disk.
 
 ## Catatan keamanan
 

@@ -22,13 +22,15 @@
             "Bash(php artisan migrate:rollback:*)",
             "Bash(php artisan db:wipe:*)",
             "Bash(php artisan db:seed:*)",
+            "Bash(php artisan pengajuan:pindahkan-berkas:*)",
             "Bash(git push:*)"
         ],
         "deny": [
             "Read(./.env)",
             "Read(./.env.backup)",
             "Read(./.env.production)",
-            "Read(./storage/app/public/pengajuan/**)"
+            "Read(./storage/app/public/pengajuan/**)",
+            "Read(./storage/app/private/pengajuan/**)"
         ]
     }
 }

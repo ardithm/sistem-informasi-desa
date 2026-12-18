@@ -46,3 +46,16 @@ Sumber: commit `2f368d0` (fix B1 + B3), `8bea41e` (fix B2).
 - `concepts/testing`: `AdminPengajuanStatusTest`, `DatabaseSeederTest`, status 38 lulus/22 gagal (Breeze).
 - Dicek, tidak berubah (`updated` dinaikkan): `overview`, `concepts/{alur-pengajuan-publik,penerbitan-surat}`,
   `decisions/0002`, `entities/{layanan,surat}`.
+
+## [2026-12-18] sync | Disk privat berkas pengajuan, revisi per layanan, test auth bersih
+
+Sumber: commit `b7045d2` (T2), `fb463a8` (B4), `032ef23` (S3 + T3), perubahan `CLAUDE.md` dan
+`.claude/settings.json` (deny-read `storage/app/private/pengajuan/**`, `ask` untuk perintah pindah berkas).
+
+- Baru: `decisions/0003-berkas-pengajuan-di-disk-privat`.
+- `analyses/2026-12-18-audit-awal`: S3, B4, T2, T3 selesai. **Temuan baru S6 (Tinggi):** "Lupa kata
+  sandi" mengganti password cukup dengan username + nama lengkap, terbuka menunggu keputusan.
+- `entities/{dokumen,surat,pengajuan,layanan,user}`, `concepts/{penerbitan-surat,verifikasi-dan-revisi-dokumen,alur-pengajuan-publik,testing}`,
+  `layanan/*`, `overview`, `index`: disk `pengajuan`, `folderBerkas()`, route berkas admin, auth tanpa
+  fitur email, status test 62 lulus/0 gagal.
+- Dicek, tidak berubah (`updated` dinaikkan): `concepts/status-pengajuan`, `decisions/{0001,0002}`, `entities/berita`.

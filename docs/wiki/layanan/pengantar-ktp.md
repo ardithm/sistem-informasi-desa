@@ -9,7 +9,7 @@ sources:
   - resources/views/admin/surat/pengantar-ktp.blade.php
   - tests/Feature/PengantarKtpFlowTest.php
   - tests/Feature/AksesPengajuanPublikTest.php
-updated: 2026-12-18
+updated: 2026-12-18 21:40
 ---
 
 # Surat Pengantar KTP (SKTP)
@@ -26,7 +26,7 @@ Surat pengantar dari desa untuk mengurus KTP di Disdukcapil. Mengikuti
 | Tabel detail | `detail_pengantar_ktp`: `keperluan_ktp` enum |
 | Field form | `keperluan_ktp` ∈ `pembuatan_baru`, `hilang`, `rusak`, `perubahan_data` |
 | Dokumen | `ktp` wajib, `kk` wajib, `surat_rt_rw` opsional |
-| Folder file | `pengajuan/pengantar-ktp/{id}/` |
+| Folder file | `pengajuan/pengantar-ktp/{id}/` di disk privat `pengajuan` |
 | View | `resources/views/public/layanan/pengantar-ktp/{pengantar-ktp,form,berhasil}.blade.php` |
 | Template surat | `admin.surat.pengantar-ktp` |
 | Test | `PengantarKtpFlowTest`, `AdminPengajuanFlowTest`, `AksesPengajuanPublikTest` |

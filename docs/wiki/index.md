@@ -37,10 +37,11 @@ Aturan wiki: [SCHEMA.md](SCHEMA.md). Riwayat perubahan: [log.md](log.md).
 
 - [ADR 0001: Adopsi LLM Wiki](decisions/0001-adopsi-llm-wiki.md) — kenapa dan bagaimana wiki ini dipakai.
 - [ADR 0002: Akses pengajuan publik berbasis session](decisions/0002-akses-pengajuan-publik-berbasis-session.md) — perbaikan IDOR & bypass NIK; aturan wajib untuk route publik baru.
+- [ADR 0003: Berkas pengajuan di disk privat](decisions/0003-berkas-pengajuan-di-disk-privat.md) — dokumen warga & PDF surat di disk `pengajuan`, route berkas, perintah pindah berkas.
 
 ## Analisis
 
-- [Temuan audit awal](analyses/2026-12-18-audit-awal.md) — keamanan, bug, tech debt dengan status per temuan (S1/S2 keamanan dan B1–B3 alur admin sudah selesai).
+- [Temuan audit awal](analyses/2026-12-18-audit-awal.md) — keamanan, bug, tech debt dengan status per temuan (S1–S3, B1–B4, T2–T5 selesai; S6 lupa kata sandi masih terbuka).
 
 ## Sumber
 

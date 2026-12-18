@@ -11,7 +11,7 @@ sources:
   - database/migrations/2026_08_22_052818_create_anggota_pengajuan_table.php
   - database/migrations/2026_08_29_095809_rename_nomor_pengjuan_to_nomor_pengajuan_in_pengajuans_table.php
   - app/Http/Controllers/PublicController.php
-updated: 2026-12-18 21:25
+updated: 2026-12-18 21:40
 ---
 
 # Pengajuan
@@ -32,6 +32,9 @@ Konteks sistem: [gambaran besar](../overview.md).
 | `catatan_admin` | text, null | Belum diisi oleh alur mana pun |
 | `diproses_oleh` | FK `users`, null on delete | Diisi saat `proses` |
 | `tanggal_diproses`, `tanggal_selesai` | datetime, null | Diisi saat `proses` / `terbitkanSurat` |
+
+Berkas pengajuan (dokumen + PDF surat) ada di disk privat `Pengajuan::DISK_BERKAS` (`pengajuan`),
+folder `folderBerkas()` = `pengajuan/{folder-layanan}/{id}` ([ADR 0003](../decisions/0003-berkas-pengajuan-di-disk-privat.md)).
 
 ## Nomor pengajuan
 

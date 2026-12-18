@@ -8,7 +8,7 @@ sources:
   - database/seeders/DatabaseSeeder.php
   - app/Http/Controllers/Admin/LayananController.php
   - app/Http/Requests/StoreLayananRequest.php
-updated: 2026-12-18 21:25
+updated: 2026-12-18 21:40
 ---
 
 # Layanan
@@ -40,13 +40,15 @@ Keempatnya dibuat oleh `DatabaseSeeder` (`firstOrCreate` per `kode`). Kode yang 
 - `PublicController` — cari layanan aktif per alur (`Layanan::where('kode', 'SKD')`, dst.).
 - `AdminPengajuanController::terbitkanSurat()` — memetakan kode ke template PDF; kode lain
   melempar exception "Jenis layanan belum memiliki template surat".
+- `Layanan::FOLDER_BERKAS` — peta kode → folder berkas (`SKD` → `domisili`, dst.), dipakai
+  `Pengajuan::folderBerkas()` untuk revisi dokumen.
 
 **Jangan mengubah `kode` layanan yang sudah ada dari panel admin** — alurnya akan rusak.
 
 ## Menambah layanan baru
 
 Butuh perubahan kode di beberapa tempat: route + method di `PublicController`, view di
-`resources/views/public/layanan/<nama>/`, tabel detail + model, mapping di `terbitkanSurat()`,
+`resources/views/public/layanan/<nama>/`, tabel detail + model, mapping di `terbitkanSurat()` dan `Layanan::FOLDER_BERKAS`,
 template `resources/views/admin/surat/<nama>.blade.php`, seeder, Feature test, dan halaman wiki
 di `layanan/`. Pola lengkap: [alur pengajuan publik](../concepts/alur-pengajuan-publik.md).
 

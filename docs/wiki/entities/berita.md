@@ -7,7 +7,7 @@ sources:
   - database/migrations/2026_08_22_053306_create_beritas_table.php
   - app/Http/Controllers/Admin/BeritaController.php
   - app/Http/Controllers/PublicController.php
-updated: 2026-12-18 19:23
+updated: 2026-12-18 21:40
 ---
 
 # Berita

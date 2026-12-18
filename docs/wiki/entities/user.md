@@ -13,7 +13,10 @@ sources:
   - database/seeders/DatabaseSeeder.php
   - tests/Feature/DatabaseSeederTest.php
   - app/Http/Requests/Auth/LoginRequest.php
-updated: 2026-12-18 21:25
+  - routes/auth.php
+  - app/Http/Controllers/Auth/PasswordResetLinkController.php
+  - database/factories/UserFactory.php
+updated: 2026-12-18 21:40
 ---
 
 # User & peran
@@ -52,8 +55,15 @@ Catatan:
 - `is_active` dicek saat login (`LoginRequest::authenticate()` menyertakan `is_active => true`
   pada kredensial), tetapi **tidak** dicek middleware: user yang dinonaktifkan saat sedang
   login tetap punya sesi aktif sampai logout/kedaluwarsa.
-- Login dibatasi rate limit per `username|ip` (bawaan Breeze). Setelah login diarahkan ke
+- Login dibatasi rate limit 5 percobaan per `username|ip` (bawaan Breeze). Setelah login diarahkan ke
   `admin.dashboard`.
+- **Lupa kata sandi** (`password.request` / `password.email`, `PasswordResetLinkController`):
+  tamu cukup mengisi username + nama lengkap akun, lalu kata sandi **langsung diganti** tanpa
+  email/token/rate limit. Ini celah pengambilalihan akun (temuan S6, Tinggi, terbuka; lihat
+  [audit](../analyses/2026-12-18-audit-awal.md)).
+- Fitur Breeze berbasis email (verifikasi email, reset via token, konfirmasi password, registrasi,
+  profil) sudah dihapus karena `users` tidak punya kolom `email`. `PUT /password`
+  (`password.update`) masih ada tetapi belum dipakai view mana pun.
 - Tidak ada Policy/Gate; otorisasi hanya di level route.
 
 ## Manajemen akun (super admin)

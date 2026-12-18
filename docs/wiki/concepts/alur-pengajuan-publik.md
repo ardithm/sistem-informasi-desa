@@ -10,7 +10,7 @@ sources:
   - app/Providers/AppServiceProvider.php
   - resources/views/public/layanan/domisili/form.blade.php
   - tests/Feature/AksesPengajuanPublikTest.php
-updated: 2026-12-18 21:25
+updated: 2026-12-18 21:40
 ---
 
 # Alur pengajuan publik
@@ -61,7 +61,7 @@ sequenceDiagram
 - Setelah sukses, `selesaikanPengajuan()` menghapus session verifikasi (tidak bisa dipakai ulang
   untuk pengajuan kedua tanpa verifikasi lagi) dan memberi session akses ke pengajuan baru.
 - [Nomor pengajuan](../entities/pengajuan.md#nomor-pengajuan) dibuat di `store*`.
-- Dokumen disimpan di disk `public` (aturan: [dokumen](../entities/dokumen.md)).
+- Dokumen disimpan di disk privat `pengajuan` (aturan: [dokumen](../entities/dokumen.md)).
 - Pesan validasi ditulis manual dalam Bahasa Indonesia di tiap `validate()`.
 - Status awal pengajuan selalu `menunggu` (lihat [status pengajuan](status-pengajuan.md)).
 

@@ -14,7 +14,11 @@ sources:
   - tests/Feature/DatabaseSeederTest.php
   - routes/auth.php
   - database/migrations/2026_09_09_000001_add_super_admin_to_users_role_table.php
-updated: 2026-12-18 21:25
+  - tests/Feature/RevisiDokumenTest.php
+  - tests/Feature/BerkasPengajuanPrivatTest.php
+  - tests/Feature/Auth/AuthenticationTest.php
+  - database/factories/UserFactory.php
+updated: 2026-12-18 21:40
 ---
 
 # Testing
@@ -37,8 +41,7 @@ PHPUnit 11 dengan suite `Unit` dan `Feature`. Perintah: `php artisan test`
   `ALTER TABLE ... MODIFY COLUMN`, driver lain memakai schema builder `->change()`.
 - Mesin dev (2026-12-18): PHP 8.5 CLI tanpa `pdo_mysql`, jadi pakai jalur SQLite.
 
-Status 2026-12-18 (SQLite): 38 lulus, 22 gagal. Semua yang gagal adalah scaffold Breeze dan
-`ExampleTest` (lihat di bawah); semua test alur layanan, admin, dan keamanan lulus.
+Status 2026-12-18 (SQLite): **62 lulus, 0 gagal**. Tidak ada kegagalan yang dianggap wajar.
 
 ## Pola test yang ada
 
@@ -50,10 +53,15 @@ Status 2026-12-18 (SQLite): 38 lulus, 22 gagal. Semua yang gagal adalah scaffold
 | `AdminPengajuanFlowTest` | Proses + terbitkan surat |
 | `AdminPengajuanStatusTest` | Kunci verifikasi dokumen setelah `diproses`/`selesai`, hitung ulang status sebelum itu, route `selesai` tidak terdaftar |
 | `DatabaseSeederTest` | `migrate --seed` menghasilkan super admin yang bisa membuka `/admin/users`; seed ulang tidak menurunkan role |
-| `Auth/*`, `ProfileTest` | Scaffold Breeze |
+| `RevisiDokumenTest` | Revisi disimpan di folder layanan masing-masing, file lama dihapus, validasi gagal tidak mengubah apa pun |
+| `BerkasPengajuanPrivatTest` | Unggahan dan PDF surat di disk privat `pengajuan`, route berkas admin (tamu/petugas ditolak, 404), unduh surat warga, perintah `pengajuan:pindahkan-berkas`. Lihat [ADR 0003](../decisions/0003-berkas-pengajuan-di-disk-privat.md) |
+| `Auth/AuthenticationTest` | Login username, akun nonaktif ditolak, rate limit 5 percobaan, logout |
+| `Auth/PasswordUpdateTest` | `PUT /password` |
+| `ExampleTest` | Beranda bisa dibuka |
 
 Pola yang dipakai: `use RefreshDatabase`, buat data langsung dengan `Model::create()` (belum ada
-factory selain `UserFactory`), `Storage::fake('public')`, `UploadedFile::fake()`, lalu
+factory selain `UserFactory` dengan state `superAdmin()`/`nonaktif()`), `Storage::fake(Pengajuan::DISK_BERKAS)`,
+`UploadedFile::fake()->create(nama, kb, mime)` (`->image()` butuh ekstensi GD yang tidak ada di mesin dev), lalu
 `assertDatabaseHas`. Alur publik yang butuh verifikasi NIK memakai
 `withSession(['{sesi}.penduduk_id' => ..., '{sesi}.no_hp' => ...])`.
 
@@ -63,14 +71,13 @@ dilewati saat test.
 
 ## Masalah yang diketahui
 
-- `SktmSubmissionTest` memakai `Storage::fake('local')`, padahal kode menyimpan ke disk
-  `public` → file test bisa tertulis ke `storage/app/public` asli.
-- Test scaffold Breeze gagal: tabel `users` tidak punya `email` (dipakai `UserFactory`), dan tidak
-  ada route `register` maupun `profile`. Perlu disesuaikan ke login username atau dihapus.
-- `ExampleTest` tidak memakai `RefreshDatabase`, sehingga beranda gagal karena tabel `beritas` tidak ada.
+- Belum ada test untuk alur lupa kata sandi (`PasswordResetLinkController`), menunggu keputusan
+  temuan S6 di [audit](../analyses/2026-12-18-audit-awal.md).
+- Sebelum `032ef23`, `SktmSubmissionTest` memalsukan disk `local` sehingga setiap run menulis
+  berkas uji sungguhan ke `storage/app/public/pengajuan/sktm/`.
 
 ## Aturan untuk perubahan baru
 
 - Setiap perubahan perilaku di alur layanan/status/surat → tambah atau ubah Feature test.
 - Untuk bug: tulis test yang gagal dulu, lalu perbaiki.
-- Selalu `Storage::fake('public')` untuk test yang mengunggah atau membuat PDF.
+- Selalu `Storage::fake(Pengajuan::DISK_BERKAS)` untuk test yang mengunggah atau membuat PDF.

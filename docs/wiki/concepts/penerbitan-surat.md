@@ -10,7 +10,8 @@ sources:
   - resources/views/admin/surat/pengantar-kk.blade.php
   - resources/views/admin/surat/sktm.blade.php
   - app/Http/Middleware/PengajuanAccessMiddleware.php
-updated: 2026-12-18 21:25
+  - config/filesystems.php
+updated: 2026-12-18 21:40
 ---
 
 # Penerbitan surat
@@ -35,7 +36,7 @@ Semua langkah dalam satu `DB::transaction`:
 2. Nomor surat: `470/{pengajuan_id}/{KODE}/{tahun}`.
 3. Buat baris `surats` (`file_pdf` kosong dulu).
 4. Render template dengan `Pdf::loadView()` (dompdf), data: `$surat`, `$pengajuan`.
-5. Simpan ke disk `public` sebagai `surat-{nama}-{id}.pdf`, isi `file_pdf`.
+5. Simpan ke disk privat `pengajuan` sebagai `surat-{nama}-{id}.pdf`, isi `file_pdf`.
 6. Pengajuan → `selesai`, `tanggal_selesai = now()`.
 
 Jika gagal, exception ditangkap dan pesannya ditampilkan ke admin
@@ -55,7 +56,8 @@ Tailwind/Vite). Identitas desa **masih placeholder** di template:
 - Warga: `GET /status-pengajuan/{pengajuan}/surat` (`status.surat`), dilindungi middleware
   `akses.pengajuan` (session harus sudah membuka pengajuan itu lewat cek status atau saat
   mengajukan). Lihat [ADR 0002](../decisions/0002-akses-pengajuan-publik-berbasis-session.md).
-- Keduanya `response()->file()` dari disk `public`.
+- Keduanya `$disk->response()` (inline, `application/pdf`, `nosniff`) dari disk privat `pengajuan`;
+  tidak ada URL `/storage/...` ([ADR 0003](../decisions/0003-berkas-pengajuan-di-disk-privat.md)).
 
 ## Pertanyaan terbuka
 

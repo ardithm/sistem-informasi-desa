@@ -11,7 +11,9 @@ sources:
   - app/Http/Middleware/PengajuanAccessMiddleware.php
   - app/Support/AksesPengajuan.php
   - app/Providers/AppServiceProvider.php
-updated: 2026-12-18 21:25
+  - config/filesystems.php
+  - routes/auth.php
+updated: 2026-12-18 21:40
 ---
 
 # Gambaran besar sistem
@@ -50,8 +52,10 @@ Detail peran: [User & peran](entities/user.md).
 ## Stack
 
 - PHP ^8.2, Laravel 11 (struktur ringkas: `bootstrap/app.php`, tanpa `Kernel`).
-- Auth: scaffolding Laravel Breeze (Blade), diubah ke login **username**, tanpa registrasi publik.
-- DB: MySQL (ada migrasi raw SQL khusus MySQL). Disk file: `public`.
+- Auth: scaffolding Laravel Breeze (Blade), diubah ke login **username**, tanpa registrasi publik
+  dan tanpa fitur berbasis email (tabel `users` tidak punya `email`).
+- DB: MySQL (ada migrasi raw SQL khusus MySQL). Disk file: `pengajuan` (privat, dokumen warga +
+  PDF surat) dan `public` (gambar berita).
 - PDF: `barryvdh/laravel-dompdf`.
 - Frontend: Blade, Tailwind CSS 3 (+ forms), Alpine.js, Vite 5. Lihat [design system](concepts/design-system.md).
 - Test: PHPUnit 11. Lihat [testing](concepts/testing.md).
@@ -61,7 +65,7 @@ Detail peran: [User & peran](entities/user.md).
 | Lokasi | Isi |
 |---|---|
 | `routes/web.php` | Semua route publik + grup `admin` (middleware `auth`, `admin`; sub-grup `super_admin`) |
-| `routes/auth.php` | Login, reset password, verifikasi email (Breeze) |
+| `routes/auth.php` | Login/logout, lupa kata sandi (username + nama), ubah password (Breeze, tanpa email) |
 | `app/Http/Controllers/PublicController.php` | ±1.250 baris: halaman publik, 4 alur layanan, status, revisi, unduh surat |
 | `app/Http/Controllers/AdminPengajuanController.php` | Daftar/detail pengajuan, verifikasi dokumen, proses, terbitkan surat |
 | `app/Http/Controllers/Admin/` | Dashboard, Penduduk, Layanan, Berita, Laporan, AdminUser |

@@ -22,8 +22,9 @@ Aturan lengkap wiki (struktur, frontmatter, workflow): `docs/wiki/SCHEMA.md`.
 ```bash
 composer install && npm install
 cp .env.example .env && php artisan key:generate   # lalu isi DB_* (MySQL)
-php artisan migrate --seed                        # admin dev: admin / admin12345
-php artisan storage:link
+php artisan migrate --seed                        # super admin dev: admin / admin12345
+php artisan storage:link                          # untuk gambar berita (disk public)
+php artisan pengajuan:pindahkan-berkas --dry-run  # sekali saat upgrade: berkas lama public -> privat
 php artisan serve                                 # + `npm run dev` di terminal lain
 php artisan test                                  # MySQL: butuh pdo_mysql + DB pelayanan_desa_testing
 DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test   # tanpa MySQL
@@ -43,7 +44,8 @@ npm run wiki:lint                                 # cek mekanis wiki
 - `app/Http/Controllers/Admin/` — CRUD penduduk, layanan, berita, user; dashboard; laporan.
 - `resources/views/public/` (`@extends('layouts.public')`), `resources/views/admin/`
   (`<x-app-layout>`), `resources/views/admin/surat/` (template PDF dompdf).
-- File unggahan & PDF: disk `public`, folder `pengajuan/{layanan}/{pengajuan_id}/`.
+- Dokumen warga & PDF surat: disk privat `pengajuan` (`Pengajuan::DISK_BERKAS`, `storage/app/private`),
+  folder `$pengajuan->folderBerkas()` = `pengajuan/{layanan}/{pengajuan_id}/`. Gambar berita: disk `public`.
 
 ## Konvensi
 
@@ -52,7 +54,8 @@ npm run wiki:lint                                 # cek mekanis wiki
 - Validasi baru pakai **FormRequest** (`app/Http/Requests/`) dengan pesan Bahasa Indonesia.
   `validate()` inline di `PublicController` adalah pola lama, jangan ditiru.
 - Tulis multi-tabel di dalam `DB::transaction`.
-- Unggahan: `mimes:jpg,jpeg,png,pdf`, `max:2048`.
+- Unggahan: `mimes:jpg,jpeg,png,pdf`, `max:2048`. Berkas warga **jangan** ke disk `public` dan jangan
+  pakai `Storage::url()`; tampilkan lewat route berotorisasi (`admin.pengajuan.dokumen.berkas`).
 - Kode layanan (`SKD`, dst.) dan nilai status di-hardcode di banyak tempat. Saat mengubahnya,
   grep seluruh `app/` dan `resources/views/`.
 - Migrasi: jangan edit migrasi yang sudah ada, buat migrasi baru. Migrasi harus jalan di MySQL
@@ -66,7 +69,8 @@ npm run wiki:lint                                 # cek mekanis wiki
 
 - Kerjakan bertahap: satu perubahan kecil, jalankan test terkait, lanjut.
 - Perubahan perilaku (alur layanan, status, surat, otorisasi) wajib disertai Feature test di
-  `tests/Feature/` (`RefreshDatabase`, `Storage::fake('public')`, `UploadedFile::fake()`).
+  `tests/Feature/` (`RefreshDatabase`, `Storage::fake(Pengajuan::DISK_BERKAS)`, `UploadedFile::fake()->create(...)`;
+  `->image()` butuh GD yang tidak ada di mesin dev).
   Untuk bug, tulis test yang gagal dulu.
 - Input dari route publik adalah input tidak tepercaya: jangan percaya hidden field
   (mis. `penduduk_id`), ambil identitas dari session/server. Route publik ber-`{pengajuan}` wajib
@@ -80,8 +84,7 @@ npm run wiki:lint                                 # cek mekanis wiki
 
 ## Definition of done
 
-1. Test terkait lulus (MySQL atau SQLite). 22 test scaffold Breeze/`ExampleTest` memang masih
-   gagal (temuan T2); jangan anggap itu regresi, tapi jangan tambah kegagalan baru.
+1. Seluruh test lulus (MySQL atau SQLite). Tidak ada kegagalan yang dianggap wajar.
 2. `vendor/bin/pint --dirty` sudah dijalankan.
 3. Wiki disinkronkan dengan `/wiki-sync` jika perilaku, skema DB, route, atau aturan bisnis
    berubah (termasuk menandai temuan audit yang sudah diperbaiki).
