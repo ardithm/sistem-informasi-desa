@@ -8,6 +8,7 @@ use App\Models\Dokumen;
 use App\Models\Layanan;
 use App\Models\Penduduk;
 use App\Models\Pengajuan;
+use App\Support\AksesPengajuan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -180,26 +181,17 @@ class PublicController extends Controller
         );
     }
 
-    public function storeDomisili(Request $request)
+    public function storeDomisili(Request $request): RedirectResponse
     {
+        $penduduk = $this->pendudukTerverifikasi('domisili');
+
+        if (! $penduduk) {
+            return $this->sesiVerifikasiBerakhir('layanan.domisili');
+        }
+
+        $noHp = session('domisili.no_hp');
+
         $validated = $request->validate([
-            'penduduk_id' => [
-                'required',
-                'exists:penduduks,id',
-            ],
-
-            'layanan_id' => [
-                'required',
-                'exists:layanans,id',
-            ],
-
-            'no_hp' => [
-                'required',
-                'string',
-                'min:10',
-                'max:20',
-            ],
-
             'alamat_domisili' => [
                 'required',
                 'string',
@@ -233,16 +225,6 @@ class PublicController extends Controller
                 'max:2048',
             ],
         ], [
-            'penduduk_id.required' => 'Data penduduk tidak valid.',
-            'penduduk_id.exists' => 'Data penduduk tidak ditemukan.',
-
-            'layanan_id.required' => 'Layanan tidak valid.',
-            'layanan_id.exists' => 'Layanan tidak ditemukan.',
-
-            'no_hp.required' => 'Nomor HP wajib diisi.',
-            'no_hp.min' => 'Nomor HP minimal 10 karakter.',
-            'no_hp.max' => 'Nomor HP maksimal 20 karakter.',
-
             'alamat_domisili.required' => 'Alamat domisili wajib diisi.',
             'alamat_domisili.max' => 'Alamat domisili terlalu panjang.',
 
@@ -260,12 +242,7 @@ class PublicController extends Controller
             'surat_rt_rw.mimes' => 'Surat RT/RW harus berupa JPG, JPEG, PNG, atau PDF.',
             'surat_rt_rw.max' => 'Ukuran surat RT/RW maksimal 2 MB.',
         ]);
-        $penduduk = Penduduk::where('id', $validated['penduduk_id'])
-            ->where('status_penduduk', 'aktif')
-            ->firstOrFail();
-
-        $layanan = Layanan::where('id', $validated['layanan_id'])
-            ->where('kode', 'SKD')
+        $layanan = Layanan::where('kode', 'SKD')
             ->where('aktif', true)
             ->firstOrFail();
 
@@ -276,6 +253,7 @@ class PublicController extends Controller
             $validated,
             $penduduk,
             $layanan,
+            $noHp,
             $nomorPengajuan
         ) {
 
@@ -283,7 +261,7 @@ class PublicController extends Controller
                 'nomor_pengajuan' => $nomorPengajuan,
                 'penduduk_id' => $penduduk->id,
                 'layanan_id' => $layanan->id,
-                'no_hp' => $validated['no_hp'],
+                'no_hp' => $noHp,
                 'status' => 'menunggu',
             ]);
 
@@ -349,6 +327,8 @@ class PublicController extends Controller
 
             return $pengajuan;
         });
+
+        $this->selesaikanPengajuan('domisili', $result);
 
         return redirect()
             ->route('layanan.domisili.berhasil', $result->id)
@@ -458,24 +438,20 @@ class PublicController extends Controller
 
     public function storePengantarKtp(Request $request): RedirectResponse
     {
+        $penduduk = $this->pendudukTerverifikasi('pengantar_ktp');
+
+        if (! $penduduk) {
+            return $this->sesiVerifikasiBerakhir('layanan.pengantar-ktp');
+        }
+
+        $noHp = session('pengantar_ktp.no_hp');
+
         $validated = $request->validate([
-            'nik' => ['required', 'string', 'size:16'],
-            'penduduk_id' => ['required', 'exists:penduduks,id'],
-            'layanan_id' => ['required', 'exists:layanans,id'],
-            'no_hp' => ['required', 'string', 'max:20'],
             'keperluan_ktp' => ['required', 'in:pembuatan_baru,hilang,rusak,perubahan_data'],
             'ktp' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             'kk' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             'surat_rt_rw' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
         ], [
-            'nik.required' => 'NIK wajib diisi.',
-            'nik.size' => 'NIK harus terdiri dari 16 digit.',
-            'penduduk_id.required' => 'Data penduduk tidak valid.',
-            'penduduk_id.exists' => 'Data penduduk tidak ditemukan.',
-            'layanan_id.required' => 'Layanan tidak valid.',
-            'layanan_id.exists' => 'Layanan tidak ditemukan.',
-            'no_hp.required' => 'Nomor HP wajib diisi.',
-            'no_hp.max' => 'Nomor HP maksimal 20 karakter.',
             'keperluan_ktp.required' => 'Keperluan KTP wajib dipilih.',
             'keperluan_ktp.in' => 'Keperluan KTP tidak valid.',
             'ktp.required' => 'KTP wajib diunggah.',
@@ -492,14 +468,12 @@ class PublicController extends Controller
             ->where('aktif', true)
             ->firstOrFail();
 
-        $penduduk = Penduduk::findOrFail($validated['penduduk_id']);
-
-        $pengajuan = DB::transaction(function () use ($validated, $layanan, $penduduk, $request) {
+        $pengajuan = DB::transaction(function () use ($validated, $layanan, $penduduk, $noHp, $request) {
             $pengajuan = Pengajuan::create([
                 'nomor_pengajuan' => 'SKTP-'.now()->format('YmdHis').'-'.strtoupper(Str::random(4)),
                 'penduduk_id' => $penduduk->id,
                 'layanan_id' => $layanan->id,
-                'no_hp' => $validated['no_hp'],
+                'no_hp' => $noHp,
                 'status' => 'menunggu',
             ]);
 
@@ -537,6 +511,8 @@ class PublicController extends Controller
 
             return $pengajuan;
         });
+
+        $this->selesaikanPengajuan('pengantar_ktp', $pengajuan);
 
         return redirect()
             ->route('layanan.pengantar-ktp.berhasil', $pengajuan->id)
@@ -649,25 +625,15 @@ class PublicController extends Controller
 
     public function storePengantarKk(Request $request): RedirectResponse
     {
+        $penduduk = $this->pendudukTerverifikasi('pengantar_kk');
+
+        if (! $penduduk) {
+            return $this->sesiVerifikasiBerakhir('layanan.pengantar-kk');
+        }
+
+        $noHp = session('pengantar_kk.no_hp');
+
         $validated = $request->validate([
-            'nik' => [
-                'required',
-                'string',
-                'size:16',
-            ],
-            'penduduk_id' => [
-                'required',
-                'exists:penduduks,id',
-            ],
-            'layanan_id' => [
-                'required',
-                'exists:layanans,id',
-            ],
-            'no_hp' => [
-                'required',
-                'string',
-                'max:20',
-            ],
             'nomor_kk' => [
                 'required',
                 'string',
@@ -697,14 +663,6 @@ class PublicController extends Controller
                 'max:2048',
             ],
         ], [
-            'nik.required' => 'NIK wajib diisi.',
-            'nik.size' => 'NIK harus terdiri dari 16 digit.',
-            'penduduk_id.required' => 'Data penduduk tidak valid.',
-            'penduduk_id.exists' => 'Data penduduk tidak ditemukan.',
-            'layanan_id.required' => 'Layanan tidak valid.',
-            'layanan_id.exists' => 'Layanan tidak ditemukan.',
-            'no_hp.required' => 'Nomor HP wajib diisi.',
-            'no_hp.max' => 'Nomor HP maksimal 20 karakter.',
             'nomor_kk.required' => 'Nomor KK wajib diisi.',
             'nomor_kk.max' => 'Nomor KK maksimal 16 karakter.',
             'keperluan.required' => 'Keperluan wajib diisi.',
@@ -723,14 +681,12 @@ class PublicController extends Controller
             ->where('aktif', true)
             ->firstOrFail();
 
-        $penduduk = Penduduk::findOrFail($validated['penduduk_id']);
-
-        $pengajuan = DB::transaction(function () use ($validated, $layanan, $penduduk, $request) {
+        $pengajuan = DB::transaction(function () use ($validated, $layanan, $penduduk, $noHp, $request) {
             $pengajuan = Pengajuan::create([
                 'nomor_pengajuan' => 'SKKK-'.now()->format('YmdHis').'-'.strtoupper(Str::random(4)),
                 'penduduk_id' => $penduduk->id,
                 'layanan_id' => $layanan->id,
-                'no_hp' => $validated['no_hp'],
+                'no_hp' => $noHp,
                 'status' => 'menunggu',
             ]);
 
@@ -769,6 +725,8 @@ class PublicController extends Controller
 
             return $pengajuan;
         });
+
+        $this->selesaikanPengajuan('pengantar_kk', $pengajuan);
 
         return redirect()
             ->route('layanan.pengantar-kk.berhasil', $pengajuan->id)
@@ -828,6 +786,8 @@ class PublicController extends Controller
                     'Nomor pengajuan tidak ditemukan.'
                 );
         }
+
+        AksesPengajuan::izinkan($pengajuan);
 
         return redirect()
             ->route('status.hasil', $pengajuan->id);
@@ -941,24 +901,15 @@ class PublicController extends Controller
 
     public function storeSktm(Request $request): RedirectResponse
     {
+        $penduduk = $this->pendudukTerverifikasi('sktm');
+
+        if (! $penduduk) {
+            return $this->sesiVerifikasiBerakhir('layanan.sktm');
+        }
+
+        $noHp = session('sktm.no_hp');
+
         $validated = $request->validate([
-
-            'nik' => [
-                'required',
-                'string',
-                'size:16',
-            ],
-
-            'no_hp' => [
-                'required',
-                'string',
-                'max:20',
-            ],
-
-            'penduduk_id' => [
-                'required',
-                'exists:penduduks,id',
-            ],
 
             'jumlah_anggota_keluarga' => [
                 'required',
@@ -1005,14 +956,11 @@ class PublicController extends Controller
             ->where('aktif', true)
             ->firstOrFail();
 
-        $penduduk = Penduduk::findOrFail(
-            $validated['penduduk_id']
-        );
-
         $pengajuan = DB::transaction(function () use (
             $validated,
             $layanan,
             $penduduk,
+            $noHp,
             $request
         ) {
 
@@ -1022,7 +970,7 @@ class PublicController extends Controller
                 ),
                 'penduduk_id' => $penduduk->id,
                 'layanan_id' => $layanan->id,
-                'no_hp' => $validated['no_hp'],
+                'no_hp' => $noHp,
                 'status' => 'menunggu',
             ]);
 
@@ -1066,6 +1014,8 @@ class PublicController extends Controller
 
             return $pengajuan;
         });
+
+        $this->selesaikanPengajuan('sktm', $pengajuan);
 
         return redirect()
             ->route('layanan.sktm.berhasil', $pengajuan->id)
@@ -1233,5 +1183,44 @@ class PublicController extends Controller
             'public.status-hasil',
             compact('pengajuan')
         );
+    }
+
+    /**
+     * Penduduk hasil verifikasi NIK pada langkah sebelumnya.
+     *
+     * Identitas pemohon hanya boleh berasal dari session verifikasi, tidak pernah dari
+     * input form: hidden field seperti penduduk_id bisa diubah oleh siapa pun.
+     */
+    private function pendudukTerverifikasi(string $sesi): ?Penduduk
+    {
+        $pendudukId = session("{$sesi}.penduduk_id");
+
+        if (! $pendudukId || ! session("{$sesi}.no_hp")) {
+            return null;
+        }
+
+        return Penduduk::where('id', $pendudukId)
+            ->where('status_penduduk', 'aktif')
+            ->first();
+    }
+
+    private function sesiVerifikasiBerakhir(string $routeAwal): RedirectResponse
+    {
+        return redirect()
+            ->route($routeAwal)
+            ->withErrors([
+                'nik' => 'Sesi verifikasi telah berakhir. Silakan lakukan verifikasi kembali.',
+            ]);
+    }
+
+    /**
+     * Tutup session verifikasi (agar tidak dipakai ulang) dan beri session ini akses
+     * ke pengajuan yang baru dibuat.
+     */
+    private function selesaikanPengajuan(string $sesi, Pengajuan $pengajuan): void
+    {
+        session()->forget($sesi);
+
+        AksesPengajuan::izinkan($pengajuan);
     }
 }

@@ -58,7 +58,8 @@ Route::get('/layanan/domisili', [
 Route::post('/layanan/domisili/verifikasi', [
     PublicController::class,
     'verifikasiDomisili',
-])->name('layanan.domisili.verifikasi');
+])->name('layanan.domisili.verifikasi')
+    ->middleware('throttle:verifikasi-publik');
 
 Route::get('/layanan/domisili/form', [
     PublicController::class,
@@ -73,7 +74,8 @@ Route::post('/layanan/domisili/store', [
 Route::get('/layanan/domisili/berhasil/{pengajuan}', [
     PublicController::class,
     'domisiliBerhasil',
-])->name('layanan.domisili.berhasil');
+])->name('layanan.domisili.berhasil')
+    ->middleware('akses.pengajuan');
 
 Route::get('/layanan/pengantar-kk', [
     PublicController::class,
@@ -83,7 +85,8 @@ Route::get('/layanan/pengantar-kk', [
 Route::post('/layanan/pengantar-kk/verifikasi', [
     PublicController::class,
     'verifikasiPengantarKk',
-])->name('layanan.pengantar-kk.verifikasi');
+])->name('layanan.pengantar-kk.verifikasi')
+    ->middleware('throttle:verifikasi-publik');
 
 Route::get('/layanan/pengantar-kk/form', [
     PublicController::class,
@@ -98,7 +101,8 @@ Route::post('/layanan/pengantar-kk/store', [
 Route::get('/layanan/pengantar-kk/berhasil/{pengajuan}', [
     PublicController::class,
     'pengantarKkBerhasil',
-])->name('layanan.pengantar-kk.berhasil');
+])->name('layanan.pengantar-kk.berhasil')
+    ->middleware('akses.pengajuan');
 
 Route::get('/layanan/pengantar-ktp', [
     PublicController::class,
@@ -108,7 +112,8 @@ Route::get('/layanan/pengantar-ktp', [
 Route::post('/layanan/pengantar-ktp/verifikasi', [
     PublicController::class,
     'verifikasiPengantarKtp',
-])->name('layanan.pengantar-ktp.verifikasi');
+])->name('layanan.pengantar-ktp.verifikasi')
+    ->middleware('throttle:verifikasi-publik');
 
 Route::get('/layanan/pengantar-ktp/form', [
     PublicController::class,
@@ -123,7 +128,8 @@ Route::post('/layanan/pengantar-ktp/store', [
 Route::get('/layanan/pengantar-ktp/berhasil/{pengajuan}', [
     PublicController::class,
     'pengantarKtpBerhasil',
-])->name('layanan.pengantar-ktp.berhasil');
+])->name('layanan.pengantar-ktp.berhasil')
+    ->middleware('akses.pengajuan');
 
 Route::get('/layanan/sktm', [
     PublicController::class,
@@ -133,7 +139,8 @@ Route::get('/layanan/sktm', [
 Route::post('/layanan/sktm/verifikasi', [
     PublicController::class,
     'verifikasiSktm',
-])->name('layanan.sktm.verifikasi');
+])->name('layanan.sktm.verifikasi')
+    ->middleware('throttle:verifikasi-publik');
 
 Route::get('/layanan/sktm/form', [
     PublicController::class,
@@ -148,7 +155,8 @@ Route::post('/layanan/sktm/store', [
 Route::get('/layanan/sktm/berhasil/{pengajuan}', [
     PublicController::class,
     'sktmBerhasil',
-])->name('layanan.sktm.berhasil');
+])->name('layanan.sktm.berhasil')
+    ->middleware('akses.pengajuan');
 
 Route::get('/status-pengajuan', [
     PublicController::class,
@@ -158,27 +166,32 @@ Route::get('/status-pengajuan', [
 Route::post('/status-pengajuan/cek', [
     PublicController::class,
     'cekStatus',
-])->name('status.cek');
+])->name('status.cek')
+    ->middleware('throttle:verifikasi-publik');
 
 Route::get('/status-pengajuan/{pengajuan}/hasil', [
     PublicController::class,
     'hasilStatus',
-])->name('status.hasil');
+])->name('status.hasil')
+    ->middleware('akses.pengajuan');
 
 Route::get(
     '/status-pengajuan/{pengajuan}/revisi/{dokumen}',
     [PublicController::class, 'formRevisiDokumen']
-)->name('status.revisi');
+)->name('status.revisi')
+    ->middleware('akses.pengajuan');
 
 Route::post(
     '/status-pengajuan/{pengajuan}/revisi/{dokumen}',
     [PublicController::class, 'revisiDokumen']
-)->name('status.revisi.store');
+)->name('status.revisi.store')
+    ->middleware('akses.pengajuan');
 
 Route::get('/status-pengajuan/{pengajuan}/surat', [
     PublicController::class,
     'lihatSurat',
-])->name('status.surat');
+])->name('status.surat')
+    ->middleware('akses.pengajuan');
 
 Route::middleware(['auth', 'admin'])
     ->prefix('admin')

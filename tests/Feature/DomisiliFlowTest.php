@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Layanan;
 use App\Models\Penduduk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithoutMiddleware;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -13,7 +12,6 @@ use Tests\TestCase;
 class DomisiliFlowTest extends TestCase
 {
     use RefreshDatabase;
-    use WithoutMiddleware;
 
     public function test_domisili_page_can_be_accessed(): void
     {

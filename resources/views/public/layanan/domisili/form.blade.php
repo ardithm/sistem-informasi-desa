@@ -110,14 +110,10 @@
             <form action="{{ route('layanan.domisili.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
-                <input type="hidden" name="penduduk_id" value="{{ $penduduk->id }}">
-                <input type="hidden" name="layanan_id" value="{{ $layanan->id }}">
-
                 <div class="p-8 space-y-6">
 
                     {{-- Nomor HP --}}
                     <div>
-                        <input type="hidden" name="no_hp" value="{{ $no_hp }}">
                         <label for="no_hp_display" class="block text-[13px] font-medium text-adm-text-main mb-2">
                             Nomor WhatsApp <span class="text-adm-rose-fg">*</span>
                         </label>

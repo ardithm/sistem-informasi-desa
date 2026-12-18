@@ -78,11 +78,6 @@
             <form action="{{ route('layanan.sktm.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
-                <input type="hidden" name="nik" value="{{ $penduduk->nik }}">
-                <input type="hidden" name="penduduk_id" value="{{ $penduduk->id }}">
-                <input type="hidden" name="layanan_id" value="{{ $layanan->id }}">
-                <input type="hidden" name="no_hp" value="{{ $no_hp }}">
-
                 <div class="p-8 space-y-6">
 
                     {{-- Nomor HP --}}
