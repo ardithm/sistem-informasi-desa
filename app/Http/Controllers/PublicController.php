@@ -1140,27 +1140,38 @@ class PublicController extends Controller
         ]);
 
         $file = $request->file('dokumen');
+        $disk = Storage::disk('public');
+        $pathLama = $dokumen->path_file;
 
-        // Simpan file baru
-        $pathFile = $file->store(
-            'pengajuan/domisili/'.$pengajuan->id,
-            'public'
-        );
+        // Simpan file baru di folder layanan pengajuan ini
+        $pathFile = $file->store($pengajuan->folderBerkas(), 'public');
 
-        // Update data dokumen
-        $dokumen->update([
-            'nama_file' => $file->getClientOriginalName(),
-            'path_file' => $pathFile,
-            'mime_type' => $file->getMimeType(),
-            'ukuran_file' => $file->getSize(),
-            'status_verifikasi' => 'menunggu',
-            'catatan' => null,
-        ]);
+        try {
+            DB::transaction(function () use ($dokumen, $pengajuan, $file, $pathFile) {
+                $dokumen->update([
+                    'nama_file' => $file->getClientOriginalName(),
+                    'path_file' => $pathFile,
+                    'mime_type' => $file->getMimeType(),
+                    'ukuran_file' => $file->getSize(),
+                    'status_verifikasi' => 'menunggu',
+                    'catatan' => null,
+                ]);
 
-        // Pengajuan kembali menunggu verifikasi
-        $pengajuan->update([
-            'status' => 'menunggu',
-        ]);
+                // Pengajuan kembali menunggu verifikasi
+                $pengajuan->update([
+                    'status' => 'menunggu',
+                ]);
+            });
+        } catch (\Throwable $e) {
+            $disk->delete($pathFile);
+
+            throw $e;
+        }
+
+        // File lama tidak dipakai lagi
+        if ($pathLama && $pathLama !== $pathFile) {
+            $disk->delete($pathLama);
+        }
 
         return redirect()
             ->route('status')

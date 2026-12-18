@@ -9,6 +9,17 @@ class Layanan extends Model
 {
     use HasFactory;
 
+    /**
+     * Nama folder berkas per kode layanan: `pengajuan/{folder}/{pengajuan_id}/`.
+     * Sama dengan nama template surat di `resources/views/admin/surat/`.
+     */
+    public const FOLDER_BERKAS = [
+        'SKD' => 'domisili',
+        'SKTP' => 'pengantar-ktp',
+        'SKKK' => 'pengantar-kk',
+        'SKTM' => 'sktm',
+    ];
+
     protected $fillable = [
         'kode',
         'nama_layanan',

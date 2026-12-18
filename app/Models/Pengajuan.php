@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Pengajuan extends Model
 {
@@ -38,6 +39,17 @@ class Pengajuan extends Model
             'tanggal_diproses' => 'datetime',
             'tanggal_selesai' => 'datetime',
         ];
+    }
+
+    /**
+     * Folder penyimpanan dokumen dan surat milik pengajuan ini.
+     */
+    public function folderBerkas(): string
+    {
+        $kode = $this->layanan->kode;
+        $folder = Layanan::FOLDER_BERKAS[$kode] ?? Str::slug($kode);
+
+        return 'pengajuan/'.$folder.'/'.$this->id;
     }
 
     public function dokumenBisaDiverifikasi(): bool
