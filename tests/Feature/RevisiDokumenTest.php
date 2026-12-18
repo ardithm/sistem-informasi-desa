@@ -19,7 +19,7 @@ class RevisiDokumenTest extends TestCase
     #[DataProvider('layanan')]
     public function test_revisi_disimpan_di_folder_layanan_dan_file_lama_dihapus(string $kode, string $folder): void
     {
-        Storage::fake('public');
+        Storage::fake(Pengajuan::DISK_BERKAS);
 
         [$pengajuan, $dokumen] = $this->buatPengajuanDenganDokumenBermasalah($kode, $folder);
         $pathLama = $dokumen->path_file;
@@ -34,8 +34,8 @@ class RevisiDokumenTest extends TestCase
 
         $this->assertStringStartsWith("pengajuan/{$folder}/{$pengajuan->id}/", $dokumen->path_file);
         $this->assertNotSame($pathLama, $dokumen->path_file);
-        Storage::disk('public')->assertExists($dokumen->path_file);
-        Storage::disk('public')->assertMissing($pathLama);
+        Storage::disk(Pengajuan::DISK_BERKAS)->assertExists($dokumen->path_file);
+        Storage::disk(Pengajuan::DISK_BERKAS)->assertMissing($pathLama);
 
         $this->assertSame('ktp-baru.jpg', $dokumen->nama_file);
         $this->assertSame('menunggu', $dokumen->status_verifikasi);
@@ -55,7 +55,7 @@ class RevisiDokumenTest extends TestCase
 
     public function test_revisi_tidak_valid_tidak_menghapus_file_lama(): void
     {
-        Storage::fake('public');
+        Storage::fake(Pengajuan::DISK_BERKAS);
 
         [$pengajuan, $dokumen] = $this->buatPengajuanDenganDokumenBermasalah('SKTM', 'sktm');
         $pathLama = $dokumen->path_file;
@@ -67,7 +67,7 @@ class RevisiDokumenTest extends TestCase
         ])->assertSessionHasErrors('dokumen');
 
         $this->assertSame($pathLama, $dokumen->fresh()->path_file);
-        Storage::disk('public')->assertExists($pathLama);
+        Storage::disk(Pengajuan::DISK_BERKAS)->assertExists($pathLama);
         $this->assertSame('perlu_perbaikan', $pengajuan->fresh()->status);
     }
 
@@ -106,7 +106,7 @@ class RevisiDokumenTest extends TestCase
         ]);
 
         $pathLama = "pengajuan/{$folder}/{$pengajuan->id}/ktp-lama.jpg";
-        Storage::disk('public')->put($pathLama, 'isi lama');
+        Storage::disk(Pengajuan::DISK_BERKAS)->put($pathLama, 'isi lama');
 
         $dokumen = Dokumen::create([
             'pengajuan_id' => $pengajuan->id,

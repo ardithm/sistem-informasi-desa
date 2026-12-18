@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Layanan;
 use App\Models\Penduduk;
+use App\Models\Pengajuan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -15,7 +16,7 @@ class SktmSubmissionTest extends TestCase
 
     public function test_sktm_submission_redirects_to_success_page(): void
     {
-        Storage::fake('local');
+        Storage::fake(Pengajuan::DISK_BERKAS);
 
         Layanan::create([
             'kode' => 'SKTM',

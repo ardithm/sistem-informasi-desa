@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminPengajuanController extends Controller
 {
@@ -354,7 +355,7 @@ class AdminPengajuanController extends Controller
             |--------------------------------------------------------------------------
             */
 
-                Storage::disk('public')->put(
+                Storage::disk(Pengajuan::DISK_BERKAS)->put(
                     $pathFile,
                     $pdf->output()
                 );
@@ -412,15 +413,34 @@ class AdminPengajuanController extends Controller
             );
         }
 
-        if (! Storage::disk('public')->exists($surat->file_pdf)) {
+        $disk = Storage::disk(Pengajuan::DISK_BERKAS);
+
+        if (! $disk->exists($surat->file_pdf)) {
             return back()->with(
                 'error',
                 'File surat tidak ditemukan di penyimpanan.'
             );
         }
 
-        return response()->file(
-            Storage::disk('public')->path($surat->file_pdf)
-        );
+        return $disk->response($surat->file_pdf, basename($surat->file_pdf), [
+            'Content-Type' => 'application/pdf',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /**
+     * Menampilkan berkas dokumen warga dari disk privat (hanya admin).
+     */
+    public function lihatDokumen(Dokumen $dokumen): StreamedResponse
+    {
+        $disk = Storage::disk(Pengajuan::DISK_BERKAS);
+
+        abort_unless($dokumen->path_file && $disk->exists($dokumen->path_file), 404);
+
+        return $disk->response($dokumen->path_file, $dokumen->nama_file, [
+            'Content-Type' => $dokumen->mime_type ?: $disk->mimeType($dokumen->path_file),
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 }

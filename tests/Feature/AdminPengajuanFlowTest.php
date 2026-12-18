@@ -16,7 +16,7 @@ class AdminPengajuanFlowTest extends TestCase
 
     public function test_admin_can_process_and_issue_surat_for_pengajuan(): void
     {
-        Storage::fake('public');
+        Storage::fake(Pengajuan::DISK_BERKAS);
 
         $admin = User::create([
             'name' => 'Admin Desa',

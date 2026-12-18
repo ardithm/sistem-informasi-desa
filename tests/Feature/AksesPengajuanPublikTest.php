@@ -25,7 +25,7 @@ class AksesPengajuanPublikTest extends TestCase
     {
         parent::setUp();
 
-        Storage::fake('public');
+        Storage::fake(Pengajuan::DISK_BERKAS);
     }
 
     /**

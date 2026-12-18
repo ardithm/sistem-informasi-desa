@@ -68,7 +68,7 @@
                                         <span>{{ number_format($dokumen->ukuran_file / 1024, 0) }} KB</span>
                                     </div>
                                 </div>
-                                <button type="button" @click="previewUrl = '{{ Storage::url($dokumen->path_file) }}'; previewTitle = '{{ $dokumen->jenis_dokumen }}'; showModal = true"
+                                <button type="button" @click="previewUrl = '{{ route('admin.pengajuan.dokumen.berkas', $dokumen) }}'; previewTitle = '{{ $dokumen->jenis_dokumen }}'; showModal = true"
                                    class="shrink-0 inline-flex items-center gap-1.5 rounded-[8px] bg-white border border-adm-border px-3 py-1.5 text-[12px] font-medium text-adm-text-main transition hover:bg-slate-50 hover:text-adm-primary shadow-sm">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-adm-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

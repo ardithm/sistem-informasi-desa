@@ -11,6 +11,11 @@ class Pengajuan extends Model
     use HasFactory;
 
     /**
+     * Disk privat untuk dokumen identitas warga dan PDF surat (config/filesystems.php).
+     */
+    public const DISK_BERKAS = 'pengajuan';
+
+    /**
      * Status yang masih mengizinkan admin mengubah status verifikasi dokumen.
      * Setelah `diproses`, dokumen terkunci agar status pengajuan tidak mundur.
      */

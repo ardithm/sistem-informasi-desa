@@ -235,6 +235,11 @@ Route::middleware(['auth', 'admin'])
             [AdminPengajuanController::class, 'show']
         )->name('pengajuan.show');
 
+        Route::get(
+            '/pengajuan/dokumen/{dokumen}/berkas',
+            [AdminPengajuanController::class, 'lihatDokumen']
+        )->name('pengajuan.dokumen.berkas');
+
         Route::patch(
             '/pengajuan/dokumen/{dokumen}/verifikasi',
             [AdminPengajuanController::class, 'verifikasiDokumen']

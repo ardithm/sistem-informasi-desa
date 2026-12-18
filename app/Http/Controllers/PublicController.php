@@ -275,7 +275,7 @@ class PublicController extends Controller
 
             $ktpPath = $ktp->store(
                 'pengajuan/domisili/'.$pengajuan->id,
-                'public'
+                Pengajuan::DISK_BERKAS
             );
 
             Dokumen::create([
@@ -292,7 +292,7 @@ class PublicController extends Controller
 
             $kkPath = $kk->store(
                 'pengajuan/domisili/'.$pengajuan->id,
-                'public'
+                Pengajuan::DISK_BERKAS
             );
 
             Dokumen::create([
@@ -311,7 +311,7 @@ class PublicController extends Controller
 
                 $suratRtRwPath = $suratRtRw->store(
                     'pengajuan/domisili/'.$pengajuan->id,
-                    'public'
+                    Pengajuan::DISK_BERKAS
                 );
 
                 Dokumen::create([
@@ -495,7 +495,7 @@ class PublicController extends Controller
                 $file = $request->file($field);
                 $pathFile = $file->store(
                     'pengajuan/pengantar-ktp/'.$pengajuan->id,
-                    'public'
+                    Pengajuan::DISK_BERKAS
                 );
 
                 $pengajuan->dokumens()->create([
@@ -709,7 +709,7 @@ class PublicController extends Controller
                 $file = $request->file($field);
                 $pathFile = $file->store(
                     'pengajuan/pengantar-kk/'.$pengajuan->id,
-                    'public'
+                    Pengajuan::DISK_BERKAS
                 );
 
                 $pengajuan->dokumens()->create([
@@ -998,7 +998,7 @@ class PublicController extends Controller
 
                 $pathFile = $file->store(
                     'pengajuan/sktm/'.$pengajuan->id,
-                    'public'
+                    Pengajuan::DISK_BERKAS
                 );
 
                 $pengajuan->dokumens()->create([
@@ -1056,16 +1056,19 @@ class PublicController extends Controller
             );
         }
 
-        if (! Storage::disk('public')->exists($surat->file_pdf)) {
+        $disk = Storage::disk(Pengajuan::DISK_BERKAS);
+
+        if (! $disk->exists($surat->file_pdf)) {
             return back()->with(
                 'error',
                 'File surat tidak ditemukan.'
             );
         }
 
-        return response()->file(
-            Storage::disk('public')->path($surat->file_pdf)
-        );
+        return $disk->response($surat->file_pdf, basename($surat->file_pdf), [
+            'Content-Type' => 'application/pdf',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function formRevisiDokumen(
@@ -1140,11 +1143,11 @@ class PublicController extends Controller
         ]);
 
         $file = $request->file('dokumen');
-        $disk = Storage::disk('public');
+        $disk = Storage::disk(Pengajuan::DISK_BERKAS);
         $pathLama = $dokumen->path_file;
 
         // Simpan file baru di folder layanan pengajuan ini
-        $pathFile = $file->store($pengajuan->folderBerkas(), 'public');
+        $pathFile = $file->store($pengajuan->folderBerkas(), Pengajuan::DISK_BERKAS);
 
         try {
             DB::transaction(function () use ($dokumen, $pengajuan, $file, $pathFile) {

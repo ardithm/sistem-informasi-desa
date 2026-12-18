@@ -36,6 +36,15 @@ return [
             'throw' => false,
         ],
 
+        // Dokumen identitas warga dan PDF surat. Privat: tidak ada URL publik, hanya
+        // dilayani lewat route berotorisasi (lihat Pengajuan::DISK_BERKAS).
+        'pengajuan' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
