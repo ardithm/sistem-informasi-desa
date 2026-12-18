@@ -59,3 +59,14 @@ Sumber: commit `b7045d2` (T2), `fb463a8` (B4), `032ef23` (S3 + T3), perubahan `C
   `layanan/*`, `overview`, `index`: disk `pengajuan`, `folderBerkas()`, route berkas admin, auth tanpa
   fitur email, status test 62 lulus/0 gagal.
 - Dicek, tidak berubah (`updated` dinaikkan): `concepts/status-pengajuan`, `decisions/{0001,0002}`, `entities/berita`.
+
+## [2026-12-18] sync | Hapus reset kata sandi mandiri, halaman Ubah Kata Sandi
+
+Sumber: commit `5edf043` (fix S6), keputusan pemilik: hapus "Lupa kata sandi", tetap sediakan ubah
+kata sandi. Perintah `pengajuan:pindahkan-berkas` dijalankan di mesin dev (16 berkas, 0 gagal).
+
+- `analyses/2026-12-18-audit-awal`: S6 selesai.
+- `entities/user`: tidak ada reset mandiri; halaman `admin.password.*`; cara pemulihan super admin.
+- `concepts/testing`: `LupaKataSandiTest`, `PasswordUpdateTest` baru, status 70 lulus/0 gagal.
+- `overview`, `concepts/design-system`, `index`, `decisions/0003`: disesuaikan.
+- Dicek, tidak berubah (`updated` dinaikkan): `concepts/{alur-pengajuan-publik,status-pengajuan}`, `decisions/0002`.

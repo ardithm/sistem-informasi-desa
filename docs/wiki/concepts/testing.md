@@ -18,7 +18,9 @@ sources:
   - tests/Feature/BerkasPengajuanPrivatTest.php
   - tests/Feature/Auth/AuthenticationTest.php
   - database/factories/UserFactory.php
-updated: 2026-12-18 21:40
+  - tests/Feature/Auth/PasswordUpdateTest.php
+  - tests/Feature/Auth/LupaKataSandiTest.php
+updated: 2026-12-18 21:50
 ---
 
 # Testing
@@ -41,7 +43,7 @@ PHPUnit 11 dengan suite `Unit` dan `Feature`. Perintah: `php artisan test`
   `ALTER TABLE ... MODIFY COLUMN`, driver lain memakai schema builder `->change()`.
 - Mesin dev (2026-12-18): PHP 8.5 CLI tanpa `pdo_mysql`, jadi pakai jalur SQLite.
 
-Status 2026-12-18 (SQLite): **62 lulus, 0 gagal**. Tidak ada kegagalan yang dianggap wajar.
+Status 2026-12-18 (SQLite): **70 lulus, 0 gagal**. Tidak ada kegagalan yang dianggap wajar.
 
 ## Pola test yang ada
 
@@ -56,7 +58,8 @@ Status 2026-12-18 (SQLite): **62 lulus, 0 gagal**. Tidak ada kegagalan yang dian
 | `RevisiDokumenTest` | Revisi disimpan di folder layanan masing-masing, file lama dihapus, validasi gagal tidak mengubah apa pun |
 | `BerkasPengajuanPrivatTest` | Unggahan dan PDF surat di disk privat `pengajuan`, route berkas admin (tamu/petugas ditolak, 404), unduh surat warga, perintah `pengajuan:pindahkan-berkas`. Lihat [ADR 0003](../decisions/0003-berkas-pengajuan-di-disk-privat.md) |
 | `Auth/AuthenticationTest` | Login username, akun nonaktif ditolak, rate limit 5 percobaan, logout |
-| `Auth/PasswordUpdateTest` | `PUT /password` |
+| `Auth/PasswordUpdateTest` | Halaman Ubah Kata Sandi (admin + super admin, tautan sidebar), validasi kata sandi lama/baru, tamu ditolak |
+| `Auth/LupaKataSandiTest` | Reset mandiri tidak ada lagi: `/forgot-password` 404, tamu tidak bisa mengganti kata sandi admin |
 | `ExampleTest` | Beranda bisa dibuka |
 
 Pola yang dipakai: `use RefreshDatabase`, buat data langsung dengan `Model::create()` (belum ada
@@ -71,8 +74,6 @@ dilewati saat test.
 
 ## Masalah yang diketahui
 
-- Belum ada test untuk alur lupa kata sandi (`PasswordResetLinkController`), menunggu keputusan
-  temuan S6 di [audit](../analyses/2026-12-18-audit-awal.md).
 - Sebelum `032ef23`, `SktmSubmissionTest` memalsukan disk `local` sehingga setiap run menulis
   berkas uji sungguhan ke `storage/app/public/pengajuan/sktm/`.
 

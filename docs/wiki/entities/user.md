@@ -14,9 +14,11 @@ sources:
   - tests/Feature/DatabaseSeederTest.php
   - app/Http/Requests/Auth/LoginRequest.php
   - routes/auth.php
-  - app/Http/Controllers/Auth/PasswordResetLinkController.php
   - database/factories/UserFactory.php
-updated: 2026-12-18 21:40
+  - app/Http/Controllers/Auth/PasswordController.php
+  - app/Http/Requests/Auth/UpdatePasswordRequest.php
+  - resources/views/admin/password/edit.blade.php
+updated: 2026-12-18 21:50
 ---
 
 # User & peran
@@ -57,13 +59,15 @@ Catatan:
   login tetap punya sesi aktif sampai logout/kedaluwarsa.
 - Login dibatasi rate limit 5 percobaan per `username|ip` (bawaan Breeze). Setelah login diarahkan ke
   `admin.dashboard`.
-- **Lupa kata sandi** (`password.request` / `password.email`, `PasswordResetLinkController`):
-  tamu cukup mengisi username + nama lengkap akun, lalu kata sandi **langsung diganti** tanpa
-  email/token/rate limit. Ini celah pengambilalihan akun (temuan S6, Tinggi, terbuka; lihat
-  [audit](../analyses/2026-12-18-audit-awal.md)).
+- **Tidak ada reset kata sandi mandiri.** Fitur "Lupa kata sandi" lama (cukup username + nama
+  lengkap) dihapus karena memungkinkan pengambilalihan akun (temuan S6,
+  [audit](../analyses/2026-12-18-audit-awal.md)). Halaman login meminta pengguna menghubungi
+  Super Administrator.
+- **Ubah kata sandi sendiri:** `GET|PUT /admin/kata-sandi` (`admin.password.edit` / `.update`,
+  `Auth\PasswordController`, validasi `UpdatePasswordRequest`): wajib kata sandi saat ini, baru
+  minimal 8 karakter dan berbeda. Tautan "Ubah Kata Sandi" di sidebar, untuk admin dan super admin.
 - Fitur Breeze berbasis email (verifikasi email, reset via token, konfirmasi password, registrasi,
-  profil) sudah dihapus karena `users` tidak punya kolom `email`. `PUT /password`
-  (`password.update`) masih ada tetapi belum dipakai view mana pun.
+  profil) sudah dihapus karena `users` tidak punya kolom `email`.
 - Tidak ada Policy/Gate; otorisasi hanya di level route.
 
 ## Manajemen akun (super admin)
@@ -71,6 +75,11 @@ Catatan:
 `AdminUserController`: hanya akun ber-role `admin` yang bisa diedit; tidak bisa
 menonaktifkan/menghapus diri sendiri; super admin terakhir tidak bisa dihapus; user yang
 sudah menerbitkan surat tidak bisa dihapus.
+
+Mengatur ulang kata sandi admin yang lupa: super admin lewat Kelola Akun (field password baru,
+minimal 6 karakter). Super admin yang lupa kata sandinya sendiri **tidak bisa** dipulihkan lewat UI
+(akun `super_admin` tidak bisa diedit dari Kelola Akun); pulihkan lewat `php artisan tinker` di
+server.
 
 ## Seeder & super admin
 

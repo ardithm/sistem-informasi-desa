@@ -14,8 +14,8 @@ sources:
   - app/Http/Middleware/PengajuanAccessMiddleware.php
   - app/Models/Pengajuan.php
   - config/filesystems.php
-  - app/Http/Controllers/Auth/PasswordResetLinkController.php
-updated: 2026-12-18 21:40
+  - app/Http/Controllers/Auth/PasswordController.php
+updated: 2026-12-18 21:50
 ---
 
 # Temuan audit awal
@@ -35,7 +35,7 @@ Severity: **Tinggi** = data warga bocor/dimanipulasi; **Sedang** = alur rusak at
 | S3 | Sedang | Dokumen identitas (KTP/KK) disimpan di disk `public` → bisa diakses lewat `/storage/...` bila path bocor. Nama file acak mengurangi risiko, tetapi dokumen sensitif sebaiknya di disk privat dan dilayani lewat route berotorisasi. | `store*`, `revisiDokumen` | selesai (2026-12-18, `032ef23`): disk privat `pengajuan` + route berotorisasi, perintah `pengajuan:pindahkan-berkas`; ternyata path PDF surat bisa ditebak sehingga dampaknya lebih tinggi. Lihat [ADR 0003](../decisions/0003-berkas-pengajuan-di-disk-privat.md) |
 | S4 | Rendah | Pesan exception mentah ditampilkan ke admin saat penerbitan surat gagal. | `AdminPengajuanController::terbitkanSurat` | terbuka |
 | S5 | Rendah | Kredensial seeder `admin` / `admin12345` — pastikan tidak dipakai di produksi. Seeder memakai `updateOrCreate`, jadi `db:seed` di produksi mereset password admin ke nilai itu. | `DatabaseSeeder` | terbuka |
-| S6 | Tinggi | **Pengambilalihan akun lewat "Lupa kata sandi".** Tamu cukup mengisi username + nama lengkap akun, lalu kata sandi langsung diganti tanpa email/token/rate limit. Akun bawaan `admin` bernama "Administrator Desa", dan nama admin lain sering diketahui warga. Ditemukan 2026-12-18 saat merapikan auth (T2). Opsi: hapus fitur (reset oleh super admin lewat manajemen user), atau tambah faktor rahasia + rate limit. | `PasswordResetLinkController::store`, `routes/auth.php` | terbuka (menunggu keputusan pemilik) |
+| S6 | Tinggi | **Pengambilalihan akun lewat "Lupa kata sandi".** Tamu cukup mengisi username + nama lengkap akun, lalu kata sandi langsung diganti tanpa email/token/rate limit. Akun bawaan `admin` bernama "Administrator Desa", dan nama admin lain sering diketahui warga. Ditemukan 2026-12-18 saat merapikan auth (T2). Opsi: hapus fitur (reset oleh super admin lewat manajemen user), atau tambah faktor rahasia + rate limit. | `PasswordResetLinkController::store`, `routes/auth.php` | selesai (2026-12-18, `5edf043`): fitur dihapus atas keputusan pemilik; reset oleh super admin, halaman baru Ubah Kata Sandi untuk akun sendiri |
 
 S1/S2 diperbaiki dengan akses per session; alasan dan alternatif di
 [ADR 0002](../decisions/0002-akses-pengajuan-publik-berbasis-session.md). Sisa risiko: akses status

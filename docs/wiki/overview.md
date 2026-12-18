@@ -13,7 +13,7 @@ sources:
   - app/Providers/AppServiceProvider.php
   - config/filesystems.php
   - routes/auth.php
-updated: 2026-12-18 21:40
+updated: 2026-12-18 21:50
 ---
 
 # Gambaran besar sistem
@@ -65,7 +65,7 @@ Detail peran: [User & peran](entities/user.md).
 | Lokasi | Isi |
 |---|---|
 | `routes/web.php` | Semua route publik + grup `admin` (middleware `auth`, `admin`; sub-grup `super_admin`) |
-| `routes/auth.php` | Login/logout, lupa kata sandi (username + nama), ubah password (Breeze, tanpa email) |
+| `routes/auth.php` | Login/logout saja (Breeze, tanpa email dan tanpa reset kata sandi mandiri). Ubah kata sandi: `admin.password.*` di `routes/web.php` |
 | `app/Http/Controllers/PublicController.php` | ±1.250 baris: halaman publik, 4 alur layanan, status, revisi, unduh surat |
 | `app/Http/Controllers/AdminPengajuanController.php` | Daftar/detail pengajuan, verifikasi dokumen, proses, terbitkan surat |
 | `app/Http/Controllers/Admin/` | Dashboard, Penduduk, Layanan, Berita, Laporan, AdminUser |

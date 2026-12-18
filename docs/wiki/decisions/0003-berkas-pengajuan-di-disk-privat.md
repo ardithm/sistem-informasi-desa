@@ -10,7 +10,7 @@ sources:
   - app/Console/Commands/PindahkanBerkasPengajuan.php
   - resources/views/admin/pengajuan/show.blade.php
   - routes/web.php
-updated: 2026-12-18 21:40
+updated: 2026-12-18 21:50
 ---
 
 # ADR 0003: Berkas pengajuan di disk privat
@@ -54,7 +54,8 @@ Opsi yang dipertimbangkan:
 
 ## Konsekuensi
 
-- **Langkah deploy wajib:** jalankan `php artisan pengajuan:pindahkan-berkas` setelah deploy.
+- **Langkah deploy wajib:** jalankan `php artisan pengajuan:pindahkan-berkas` setelah deploy
+  (mesin dev: sudah dijalankan 2026-12-18, 16 berkas dipindahkan, 0 gagal).
   Sebelum itu, pratinjau dokumen lama di admin dan unduh surat lama menghasilkan 404 / "file
   tidak ditemukan".
 - Kode baru tidak boleh menyimpan berkas warga ke disk `public` atau memakai `Storage::url()`

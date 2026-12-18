@@ -11,7 +11,7 @@ sources:
   - resources/views/layouts/public.blade.php
   - resources/views/layouts/app.blade.php
   - vite.config.js
-updated: 2026-12-18
+updated: 2026-12-18 21:50
 ---
 
 # Design system & frontend
@@ -48,7 +48,7 @@ Google Fonts lewat `@import` di `app.css`.
 |---|---|---|
 | Publik | `layouts/public.blade.php` | `@extends('layouts.public')` |
 | Admin | `layouts/app.blade.php` (+ `navigation`) | `<x-app-layout>` |
-| Login/reset | `layouts/guest.blade.php` | `<x-guest-layout>` |
+| Login | `layouts/guest.blade.php` | `<x-guest-layout>` |
 | Surat PDF | tanpa layout, CSS inline untuk dompdf | lihat [penerbitan surat](penerbitan-surat.md) |
 
 ## JavaScript
